@@ -1,6 +1,7 @@
 /* 林貞數學 轉接頁設定
    課程網站上線後，把網址填進下面的引號裡，所有節次會一起改好。 */
 var COURSE_SITE = '';
+addEventListener('hashchange',function(){location.reload()});addEventListener('pageshow',function(e){if(e.persisted)location.reload()});
 
 (function () {
   var m = location.pathname.match(/\/(\d{3})\/([\w-]+)\/[^\/]*$/);
