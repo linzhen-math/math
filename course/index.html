@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>小蓉數學｜線上講義影片</title>
+<meta name="theme-color" content="#20314f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="講義影片">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>
+  // LINE 內建瀏覽器無法用 Google 登入 → 自動改用手機瀏覽器開啟
+  (function () {
+    var ua = navigator.userAgent || "";
+    if (/Line\//i.test(ua) && location.search.indexOf("openExternalBrowser") < 0) {
+      location.replace(location.href.split("#")[0] + (location.search ? "&" : "?") + "openExternalBrowser=1" + location.hash);
+    }
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
+<style>
+/* 版面：一欄式行動優先；墨水藍＋螢光筆黃，像老師的講義 */
+:root {
+  --paper: #f4f6f9; --card: #ffffff; --ink: #20314f; --text: #1d2433; --muted: #5d6b82;
+  --line: #dde3ec; --hl: #ffd23f; --hl-soft: #fff4c7; --ok: #1f7a52; --ok-soft: #e3f4ea; --bad: #b3362b; --bad-soft: #fbe7e4;
+  --display: "Noto Serif TC", "Songti TC", serif;
+  --body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --r: 12px; color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #121722; --card: #1b2230; --ink: #dfe7f5; --text: #e6eaf1; --muted: #9aa6ba;
+  --line: #2c3546; --hl: #f2c94c; --hl-soft: #3a3320; --ok: #5fcf98; --ok-soft: #173327; --bad: #ff8a7a; --bad-soft: #3a1f1c; color-scheme: dark; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--text); font: 16px/1.6 var(--body); -webkit-text-size-adjust: 100%; padding-bottom: env(safe-area-inset-bottom); }
+body.noscroll { overflow: hidden; }
+h1, h2 { font-family: var(--display); color: var(--ink); text-wrap: balance; line-height: 1.3; }
+h1 { font-size: 1.6rem; margin: .4em 0; }
+h2 { font-size: 1.3rem; margin: .2em 0 .5em; }
+h3 { font-size: 1rem; margin: 1.4em 0 .5em; color: var(--muted); font-weight: 700; }
+small { font-size: .82rem; }
+.block { display: block; }
+.muted { color: var(--muted); }
+.sm { font-size: .85rem; }
+.lg { font-size: 1.1rem; }
+.grow { flex: 1; min-width: 0; }
+code { font-family: ui-monospace, Menlo, monospace; background: var(--hl-soft); padding: 1px 6px; border-radius: 4px; font-size: .95em; }
+:focus-visible { outline: 3px solid var(--hl); outline-offset: 2px; }
+
+.top { background: var(--card); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top); position: sticky; top: 0; z-index: 20; }
+.top-in { max-width: 860px; margin: auto; padding: 10px 16px; display: flex; align-items: center; gap: 12px; }
+.brand { all: unset; cursor: pointer; font-family: var(--display); font-weight: 700; color: var(--ink); font-size: 1.05rem; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who { display: flex; gap: 6px; align-items: center; }
+.demo-bar { background: var(--hl-soft); color: var(--text); text-align: center; font-size: .85rem; padding: 6px 16px; }
+.wrap { max-width: 860px; margin: auto; padding: 18px 16px 40px; }
+.foot { text-align: center; color: var(--muted); font-size: .82rem; padding: 0 16px 28px; }
+
+.btn { font: inherit; font-weight: 500; border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 10px; padding: 9px 16px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; min-height: 42px; }
+.btn:hover { border-color: var(--ink); }
+.btn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.btn.danger { background: var(--bad); color: #fff; border-color: var(--bad); }
+.btn.danger-ghost { color: var(--bad); border-color: var(--bad-soft); }
+.btn.big { width: 100%; padding: 13px; font-size: 1.05rem; }
+.btn.sm { padding: 5px 12px; min-height: 34px; font-size: .88rem; }
+.btn:disabled { opacity: .5; cursor: wait; }
+.ghost { font: inherit; background: none; border: 1px solid transparent; color: var(--muted); border-radius: 8px; padding: 4px 8px; cursor: pointer; }
+.ghost:hover { border-color: var(--line); color: var(--text); }
+.link { font: inherit; background: none; border: 0; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 4px 0; }
+.icon { font: inherit; font-size: .75rem; background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 6px; width: 28px; height: 24px; cursor: pointer; padding: 0; }
+.icon:disabled { opacity: .3; cursor: default; }
+.icon.danger { color: var(--bad); height: 32px; width: 32px; font-size: .9rem; }
+
+.login { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; }
+.login-card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 28px 24px; max-width: 420px; width: 100%; display: grid; gap: 14px; }
+.logo-mark { display: flex; }
+.eyebrow { font-size: .8rem; letter-spacing: .08em; color: var(--muted); margin: 0; }
+.stack { display: grid; gap: 10px; }
+.steps { margin: 6px 0 0; padding-left: 1.3em; color: var(--muted); font-size: .9rem; display: grid; gap: 4px; }
+.steps b { color: var(--text); }
+.alert { background: var(--bad-soft); border-radius: 10px; padding: 12px; font-size: .92rem; display: grid; gap: 8px; }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; margin-bottom: 16px; }
+.card.narrow { max-width: 560px; margin-inline: auto; }
+.center-card { text-align: center; padding: 60px 16px; color: var(--muted); }
+.spinner { width: 28px; height: 28px; border: 3px solid var(--line); border-top-color: var(--ink); border-radius: 50%; margin: auto; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.notice { background: var(--hl-soft); border-left: 4px solid var(--hl); border-radius: 8px; padding: 12px 14px; margin-bottom: 18px; }
+.empty { border: 1.5px dashed var(--line); border-radius: var(--r); padding: 28px 16px; text-align: center; color: var(--muted); }
+.row-between { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+.form { display: grid; gap: 14px; }
+.form.two { grid-template-columns: 1fr 1fr; }
+.form .span2 { grid-column: 1 / -1; }
+@media (max-width: 560px) { .form.two { grid-template-columns: 1fr; } }
+label { display: grid; gap: 4px; font-weight: 500; font-size: .92rem; }
+label em, legend em { color: var(--bad); font-style: normal; }
+input, select, textarea { font: inherit; font-weight: 400; color: var(--text); background: var(--paper); border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; width: 100%; min-height: 42px; }
+input:focus, select:focus, textarea:focus { border-color: var(--ink); outline: none; }
+fieldset { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px 12px; margin: 0; min-width: 0; }
+legend { font-weight: 500; font-size: .92rem; padding: 0 4px; }
+.checks { display: grid; gap: 8px; }
+.check { display: flex; align-items: center; gap: 10px; font-weight: 400; cursor: pointer; }
+.check input { width: 20px; height: 20px; min-height: 0; accent-color: var(--ink); flex: none; }
+.check small { display: block; color: var(--muted); }
+.grade-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.inline { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; margin: 12px 0; }
+.inline label { min-width: 160px; }
+.inline input[type=date] { width: auto; }
+.search { margin-bottom: 12px; }
+
+.grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.course { all: unset; box-sizing: border-box; cursor: pointer; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; display: grid; gap: 6px; align-content: start; position: relative; overflow: hidden; }
+.course::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--hl); }
+.course:hover { border-color: var(--ink); }
+.course b { font-size: 1.05rem; color: var(--ink); }
+.course small { color: var(--muted); }
+.course .exp { font-size: .82rem; color: var(--ok); font-weight: 500; }
+.course.off { cursor: default; }
+.course.off::before { background: var(--line); }
+.course.off:hover { border-color: var(--line); }
+.tag { justify-self: start; font-size: .75rem; font-weight: 700; background: var(--hl-soft); color: var(--text); padding: 1px 8px; border-radius: 999px; }
+
+.course-head { margin: 8px 0 14px; display: grid; gap: 2px; }
+.course-head h2 { margin: 0; }
+.sec h3 { color: var(--ink); border-bottom: 2px solid var(--hl); display: inline-block; padding-bottom: 2px; }
+.items { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.item { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.item:hover, .item.on { border-color: var(--ink); }
+.item.on { box-shadow: inset 4px 0 0 var(--hl); }
+.ic { width: 34px; height: 34px; flex: none; border-radius: 9px; display: grid; place-items: center; font-size: .95rem; background: var(--paper); }
+.ic.k-video { background: var(--ink); color: var(--paper); }
+.done { color: var(--ok); font-weight: 700; }
+
+.player-box { margin-bottom: 18px; display: grid; gap: 8px; scroll-margin-top: 70px; }
+.player { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; overflow: hidden; user-select: none; -webkit-user-select: none; }
+.player.doc { aspect-ratio: auto; height: min(78vh, 900px); background: #fff; }
+.player iframe, .player video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.wm { position: absolute; pointer-events: none; z-index: 3; color: rgba(255, 255, 255, .42); text-shadow: 0 0 2px rgba(0, 0, 0, .5); font-size: clamp(11px, 1.8vw, 15px); white-space: nowrap; transition: left 1.5s, top 1.5s; transform: rotate(-8deg); }
+.player.doc .wm { color: rgba(32, 49, 79, .28); text-shadow: none; }
+.fs-x { display: none; position: absolute; top: calc(10px + env(safe-area-inset-top)); right: 10px; z-index: 5; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(0, 0, 0, .6); color: #fff; font-size: 18px; cursor: pointer; }
+.player.pseudo-fs { position: fixed; inset: 0; z-index: 100; border-radius: 0; height: 100%; aspect-ratio: auto; }
+.player.pseudo-fs .fs-x, .player:fullscreen .fs-x { display: block; }
+.player:fullscreen { border-radius: 0; }
+.player-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.fake-player { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; color: #e8edf5; background: repeating-linear-gradient(0deg, #1b2a45 0 31px, #22355a 31px 32px), #1b2a45; padding: 16px; }
+.player.doc .fake-player { color: var(--ink); background: repeating-linear-gradient(0deg, #fff 0 31px, #e6ecf5 31px 32px); }
+.fp-ic { font-size: 2.4rem; }
+.fake-player p { margin: 6px 0 2px; font-weight: 700; }
+
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 18px; overflow-x: auto; }
+.tabs button { font: inherit; background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 14px; cursor: pointer; color: var(--muted); font-weight: 500; white-space: nowrap; display: flex; gap: 6px; align-items: center; }
+.tabs button.on { color: var(--ink); border-bottom-color: var(--hl); }
+.badge { background: var(--bad); color: #fff; border-radius: 999px; font-size: .72rem; min-width: 20px; height: 20px; display: inline-grid; place-items: center; padding: 0 6px; }
+.badge[hidden] { display: none; }
+.req-top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: baseline; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 12px 0; }
+.kv dt { color: var(--muted); font-size: .88rem; }
+.kv dd { margin: 0; word-break: break-all; }
+.rows { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.rows > li { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.card .rows > li { background: var(--paper); }
+.row-btn { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.order-btns { display: grid; gap: 2px; }
+.pill { font-size: .75rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; white-space: nowrap; flex: none; }
+.pill.pending { background: var(--hl-soft); color: var(--text); }
+.pill.approved { background: var(--ok-soft); color: var(--ok); }
+.pill.rejected, .pill.disabled { background: var(--bad-soft); color: var(--bad); }
+.chip { display: inline-block; font-size: .78rem; background: var(--ok-soft); color: var(--ok); border-radius: 6px; padding: 0 7px; margin: 3px 4px 0 0; }
+.chip.exp { background: var(--bad-soft); color: var(--bad); text-decoration: line-through; }
+.acc-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+.acc-row:last-child { border-bottom: 0; }
+.acc-row .check { flex: 1 1 200px; }
+.acc-row label.sm { display: flex; align-items: center; gap: 6px; font-weight: 400; }
+.acc-row input[type=date] { width: auto; min-height: 36px; padding: 4px 8px; }
+.add-item { margin-top: 20px; padding-top: 16px; border-top: 2px solid var(--hl); }
+.add-item h3 { margin: 0; color: var(--ink); }
+
+#modal { position: fixed; inset: 0; background: rgba(10, 16, 28, .5); display: grid; place-items: center; z-index: 200; padding: 16px; }
+#modal[hidden] { display: none; }
+.modal-card { background: var(--card); border-radius: 14px; padding: 20px; max-width: 420px; width: 100%; display: grid; gap: 12px; }
+.modal-card h3 { margin: 0; color: var(--ink); }
+#toasts { position: fixed; left: 50%; transform: translateX(-50%); top: calc(64px + env(safe-area-inset-top)); z-index: 300; display: grid; gap: 8px; width: min(92vw, 420px); pointer-events: none; }
+.toast { background: var(--ink); color: var(--paper); padding: 11px 16px; border-radius: 10px; box-shadow: 0 6px 20px rgba(0, 0, 0, .18); font-size: .93rem; transition: opacity .4s, transform .4s; }
+.toast.ok { background: var(--ok); color: #fff; }
+.toast.err { background: var(--bad); color: #fff; }
+.toast.out { opacity: 0; transform: translateY(-8px); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div id="app"><div class="center-card"><p>載入中…</p></div></div>
+<div id="modal" hidden></div>
+<div id="toasts" aria-live="polite"></div>
+<script>
+// ===== 講義影片 App 設定檔 =====
+window.APP_CONFIG = {
+  siteName: "小蓉數學｜線上講義影片",
+  // 老師的 Google 信箱（可放多個）。要和 firestore.rules 裡的信箱一致。
+  teacherEmails: ["ruby81516544@gmail.com"],
+  contactNote: "有問題請透過蝦皮聊聊聯絡老師。",
+  shopeeShopUrl: "",
+  firebase: {
+    apiKey: "AIzaSyDCePz-vEbd1YdlM8bOydurVVakkTdtF6Y",
+    authDomain: "xiaorong-course.firebaseapp.com",
+    projectId: "xiaorong-course",
+    storageBucket: "xiaorong-course.firebasestorage.app",
+    messagingSenderId: "297663849136",
+    appId: "1:297663849136:web:10bf809c85943b08c31175"
+  }
+};
+</script>
+<script type="module">
+// ===== 講義影片 App 主程式 =====
+const CFG = window.APP_CONFIG || {};
+const DEMO = !(CFG.firebase && CFG.firebase.apiKey);
+const TEACHERS = (CFG.teacherEmails || []).map(e => e.toLowerCase());
+const DAY = 86400000;
+const GRADE_NAME = { "7a": "七上", "7b": "七下", "8a": "八上", "8b": "八下", "9a": "九上", "9b": "九下" };
+
+// ---------- 小工具 ----------
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const byOrder = (a, b) => (a.order ?? 0) - (b.order ?? 0) || String(a.title || "").localeCompare(String(b.title || ""));
+const fmtDate = ms => { if (!ms) return ""; const d = new Date(ms); return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`; };
+const fmtDateTime = ms => { if (!ms) return ""; const d = new Date(ms); return `${fmtDate(ms)} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+const dateInputVal = ms => { if (!ms) return ""; const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const endOfDay = str => str ? new Date(str + "T23:59:59").getTime() : null;
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } }
+};
+const sess = {
+  get(k) { try { return JSON.parse(sessionStorage.getItem(k) || "null"); } catch { return null; } },
+  set(k, v) { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch { } }
+};
+function toast(msg, kind = "") {
+  const t = document.createElement("div");
+  t.className = "toast " + kind; t.textContent = msg;
+  $("#toasts").appendChild(t);
+  setTimeout(() => t.classList.add("out"), 3200);
+  setTimeout(() => t.remove(), 3700);
+}
+function accessValid(a) { return a && (a.until == null || a.until > Date.now()); }
+const parseSecs = s => String(s || "").split(/[\s,，、]+/).map(x => x.trim().toLowerCase()).filter(Boolean);
+
+// ---------- 講義 QR code 直達：#v116-7a-1-1-k1 ----------
+// 講義上的 QR → GitHub 轉接頁 → 這裡；先記住要看哪一支，登入後自動打開
+(function readWant() {
+  const m = location.hash.match(/^#v(\d{3})-(\d[ab]-\d+-\d+)(?:-([kl]\d+))?$/i);
+  if (!m) return;
+  sess.set("want", { ver: m[1], sec: m[2].toLowerCase(), item: (m[3] || "").toLowerCase() });
+  history.replaceState(null, "", location.pathname + location.search);
+})();
+function wantLabel(w) {
+  const g = w.sec.match(/^(\d[ab])-(.+)$/);
+  const sec = g ? (GRADE_NAME[g[1]] || g[1]) + " " + g[2] : w.sec;
+  return sec + (w.item ? " " + (w.item[0] === "k" ? "講解 " : "類題 ") + w.item.slice(1) : "");
+}
+
+// ---------- 影片 / 講義網址轉換 ----------
+function parseMedia(url) {
+  url = String(url || "").trim();
+  let m;
+  if ((m = url.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/)))
+    return { type: "iframe", src: `https://www.youtube-nocookie.com/embed/${m[1]}?rel=0&modestbranding=1&playsinline=1&fs=0`, host: "YouTube" };
+  if ((m = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=)([\w-]{20,})/)))
+    return { type: "iframe", src: `https://drive.google.com/file/d/${m[1]}/preview`, host: "Google 雲端硬碟" };
+  if ((m = url.match(/docs\.google\.com\/(document|presentation|spreadsheets)\/d\/([\w-]{20,})/)))
+    return { type: "iframe", src: `https://docs.google.com/${m[1]}/d/${m[2]}/preview`, host: "Google 文件" };
+  if ((m = url.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/(\w+))?/)))
+    return { type: "iframe", src: `https://player.vimeo.com/video/${m[1]}${m[2] ? "?h=" + m[2] : ""}`, host: "Vimeo" };
+  if (/\.(mp4|webm|m4v|mov)(\?|$)/i.test(url)) return { type: "video", src: url, host: "影片檔" };
+  if (/\.pdf(\?|$)/i.test(url)) return { type: "iframe", src: url, host: "PDF" };
+  if (/^https?:\/\//.test(url)) return { type: "iframe", src: url, host: "網頁" };
+  return null;
+}
+const KIND = { video: { icon: "▶", label: "影片" }, file: { icon: "📄", label: "講義" }, link: { icon: "🔗", label: "連結" } };
+
+// =====================================================================
+//  資料層：Firebase 正式版
+// =====================================================================
+async function makeFirebaseAPI() {
+  const V = "10.12.2";
+  const [A, AU, F] = await Promise.all([
+    import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
+    import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
+    import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`)
+  ]);
+  const app = A.initializeApp(CFG.firebase);
+  const auth = AU.getAuth(app);
+  const db = F.getFirestore(app);
+  const { doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, getDocs, query, where, onSnapshot, serverTimestamp, Timestamp, writeBatch } = F;
+  const ms = t => t ? (t.toMillis ? t.toMillis() : t) : null;
+  const normUser = d => {
+    const x = d.data(); const access = {};
+    for (const [k, v] of Object.entries(x.access || {})) access[k] = { until: ms(v.until), grantedAt: ms(v.grantedAt) };
+    return { ...x, id: d.id, access, createdAt: ms(x.createdAt) };
+  };
+  const normReq = d => { const x = d.data(); return { ...x, id: d.id, createdAt: ms(x.createdAt) || Date.now(), handledAt: ms(x.handledAt) }; };
+  const accessOut = access => {
+    const o = {};
+    for (const [k, v] of Object.entries(access)) o[k] = { until: v.until ? Timestamp.fromMillis(v.until) : null, grantedAt: Timestamp.fromMillis(v.grantedAt || Date.now()) };
+    return o;
+  };
+  try { await AU.getRedirectResult(auth); } catch (e) { console.warn(e); }
+  return {
+    onAuth(cb) { AU.onAuthStateChanged(auth, u => cb(u ? { uid: u.uid, email: (u.email || "").toLowerCase(), name: u.displayName || "", photo: u.photoURL || "" } : null)); },
+    async signIn() {
+      const p = new AU.GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" });
+      try { await AU.signInWithPopup(auth, p); }
+      catch (e) {
+        if (["auth/popup-blocked", "auth/operation-not-supported-in-this-environment"].includes(e.code)) return AU.signInWithRedirect(auth, p);
+        if (["auth/popup-closed-by-user", "auth/cancelled-popup-request"].includes(e.code)) return;
+        throw e;
+      }
+    },
+    signOut() { return AU.signOut(auth); },
+    async getProfile(uid) { const d = await getDoc(doc(db, "users", uid)); return d.exists() ? normUser(d) : null; },
+    async register(uid, profile, req) {
+      await setDoc(doc(db, "users", uid), { ...profile, status: "pending", access: {}, createdAt: serverTimestamp() });
+      await addDoc(collection(db, "requests"), { ...req, uid, status: "pending", createdAt: serverTimestamp() });
+    },
+    async updateMyProfile(uid, data) { await updateDoc(doc(db, "users", uid), data); },
+    async listCourses() { const s = await getDocs(collection(db, "courses")); return s.docs.map(d => ({ id: d.id, ...d.data() })).sort(byOrder); },
+    async createRequest(uid, req) { await addDoc(collection(db, "requests"), { ...req, uid, status: "pending", createdAt: serverTimestamp() }); },
+    async myRequests(uid) { const s = await getDocs(query(collection(db, "requests"), where("uid", "==", uid))); return s.docs.map(normReq).sort((a, b) => b.createdAt - a.createdAt); },
+    async listItems(cid) { const s = await getDocs(collection(db, "courses", cid, "items")); return s.docs.map(d => ({ id: d.id, ...d.data() })).sort(byOrder); },
+    // ---- 老師 ----
+    async listUsers() { const s = await getDocs(collection(db, "users")); return s.docs.map(normUser).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); },
+    async listRequests() { const s = await getDocs(collection(db, "requests")); return s.docs.map(normReq).sort((a, b) => b.createdAt - a.createdAt); },
+    watchPending(cb) { return onSnapshot(query(collection(db, "requests"), where("status", "==", "pending")), s => cb(s.size), () => { }); },
+    async approveRequest(req, grants) {
+      const uref = doc(db, "users", req.uid); const u = await getDoc(uref);
+      const raw = (u.exists() && u.data().access) || {};
+      const access = { ...raw };
+      for (const [cid, until] of Object.entries(grants)) access[cid] = { until: until ? Timestamp.fromMillis(until) : null, grantedAt: Timestamp.now() };
+      const b = writeBatch(db);
+      b.update(uref, { access, status: u.data().status === "disabled" ? "disabled" : "approved" });
+      b.update(doc(db, "requests", req.id), { status: "approved", grantedCourseIds: Object.keys(grants), handledAt: serverTimestamp() });
+      await b.commit();
+    },
+    async rejectRequest(req, reply) { await updateDoc(doc(db, "requests", req.id), { status: "rejected", reply, handledAt: serverTimestamp() }); },
+    async saveUser(uid, { access, status }) { await updateDoc(doc(db, "users", uid), { access: accessOut(access), status }); },
+    async getNote(uid) { const d = await getDoc(doc(db, "notes", uid)); return d.exists() ? d.data().text || "" : ""; },
+    async setNote(uid, text) { await setDoc(doc(db, "notes", uid), { text, updatedAt: serverTimestamp() }); },
+    async saveCourse(c) {
+      const { id, ...data } = c;
+      if (id) { await setDoc(doc(db, "courses", id), data, { merge: true }); return id; }
+      const r = await addDoc(collection(db, "courses"), { ...data, createdAt: serverTimestamp() }); return r.id;
+    },
+    async deleteCourse(cid) {
+      const s = await getDocs(collection(db, "courses", cid, "items"));
+      const b = writeBatch(db); s.docs.forEach(d => b.delete(d.ref)); b.delete(doc(db, "courses", cid)); await b.commit();
+    },
+    async saveItem(cid, it) {
+      const { id, ...data } = it;
+      if (id) { await setDoc(doc(db, "courses", cid, "items", id), data, { merge: true }); return id; }
+      const r = await addDoc(collection(db, "courses", cid, "items"), { ...data, createdAt: serverTimestamp() }); return r.id;
+    },
+    async deleteItem(cid, iid) { await deleteDoc(doc(db, "courses", cid, "items", iid)); },
+    async setOrders(list) {
+      const b = writeBatch(db);
+      list.forEach(x => b.update(x.iid ? doc(db, "courses", x.cid, "items", x.iid) : doc(db, "courses", x.cid), { order: x.order }));
+      await b.commit();
+    }
+  };
+}
+
+// =====================================================================
+//  資料層：示範模式（資料只存在這個分頁，重新整理就還原）
+// =====================================================================
+function makeDemoAPI() {
+  const now = Date.now();
+  const db = {
+    courses: [
+      { id: "c71", title: "七上 第1章 數與數線", grade: "七上", secs: ["7a-1-1", "7a-1-2", "7a-1-3", "7a-1-4"], description: "1-1 正數與負數～1-4 指數記法與科學記號", defaultDays: 1095, published: true, order: 1, shopeeUrl: "" },
+      { id: "c72", title: "七上 第2章 標準分解式與分數運算", grade: "七上", secs: ["7a-2-1", "7a-2-2", "7a-2-3", "7a-2-4"], description: "", defaultDays: 1095, published: true, order: 2, shopeeUrl: "" },
+      { id: "c81", title: "八上 第1章 乘法公式與多項式", grade: "八上", secs: ["8a-1-1", "8a-1-2", "8a-1-3"], description: "", defaultDays: 1095, published: true, order: 3, shopeeUrl: "" }
+    ],
+    items: {
+      c71: [
+        { id: "a1", section: "1-1 正數與負數", kind: "video", code: "7a-1-1-k1", title: "講解 1", url: "https://youtu.be/DEMOVIDEO01", note: "", order: 1 },
+        { id: "a2", section: "1-1 正數與負數", kind: "video", code: "7a-1-1-l1", title: "類題 1", url: "https://youtu.be/DEMOVIDEO02", note: "", order: 2 }
+      ],
+      c72: [], c81: []
+    },
+    users: {
+      "demo-ming": { id: "demo-ming", name: "王小明", email: "ming@example.com", phone: "0912-345-678", shopeeAccount: "ming_mom88", status: "approved", access: { c71: { until: now + 300 * DAY, grantedAt: now - 65 * DAY } }, createdAt: now - 65 * DAY },
+      "demo-hua": { id: "demo-hua", name: "陳小華", email: "hua@example.com", phone: "", shopeeAccount: "huahua_0603", status: "pending", access: {}, createdAt: now - 2 * 3600000 }
+    },
+    requests: [
+      { id: "r2", uid: "demo-hua", name: "陳小華", email: "hua@example.com", shopeeAccount: "huahua_0603", orderNo: "241118ABCD1234", courseIds: ["c71", "c72"], message: "買七上整冊", status: "pending", createdAt: now - 2 * 3600000 },
+      { id: "r1", uid: "demo-ming", name: "王小明", email: "ming@example.com", shopeeAccount: "ming_mom88", orderNo: "240915XYZW5678", courseIds: ["c71"], message: "", status: "approved", grantedCourseIds: ["c71"], createdAt: now - 65 * DAY, handledAt: now - 65 * DAY }
+    ],
+    notes: { "demo-ming": "媽媽說孩子分數單元比較弱" }
+  };
+  let authCb = null, pendingCbs = [], seq = 100;
+  const clone = x => JSON.parse(JSON.stringify(x));
+  const firePending = () => { const n = db.requests.filter(r => r.status === "pending").length; pendingCbs.forEach(cb => cb(n)); };
+  const wait = (v) => new Promise(r => setTimeout(() => r(clone(v)), 120));
+  const ROLES = {
+    teacher: { uid: "demo-teacher", email: TEACHERS[0] || "teacher@example.com", name: "老師", photo: "" },
+    ming: { uid: "demo-ming", email: "ming@example.com", name: "王小明", photo: "" },
+    newbie: { uid: "demo-new", email: "newstudent@example.com", name: "林新同學", photo: "" }
+  };
+  return {
+    demoRoles: ROLES,
+    demoLogin(role) { authCb && authCb(ROLES[role]); },
+    onAuth(cb) { authCb = cb; cb(null); },
+    async signIn() { },
+    async signOut() { authCb && authCb(null); },
+    async getProfile(uid) { return db.users[uid] ? wait(db.users[uid]) : null; },
+    async register(uid, profile, req) {
+      db.users[uid] = { ...profile, id: uid, status: "pending", access: {}, createdAt: Date.now() };
+      db.requests.unshift({ ...req, id: "r" + (++seq), uid, status: "pending", createdAt: Date.now() }); firePending(); return wait(1);
+    },
+    async updateMyProfile(uid, data) { Object.assign(db.users[uid], data); return wait(1); },
+    async listCourses() { return wait([...db.courses].sort(byOrder)); },
+    async createRequest(uid, req) { db.requests.unshift({ ...req, id: "r" + (++seq), uid, status: "pending", createdAt: Date.now() }); firePending(); return wait(1); },
+    async myRequests(uid) { return wait(db.requests.filter(r => r.uid === uid)); },
+    async listItems(cid) { return wait([...(db.items[cid] || [])].sort(byOrder)); },
+    async listUsers() { return wait(Object.values(db.users).sort((a, b) => b.createdAt - a.createdAt)); },
+    async listRequests() { return wait([...db.requests].sort((a, b) => b.createdAt - a.createdAt)); },
+    watchPending(cb) { pendingCbs.push(cb); firePending(); return () => { pendingCbs = pendingCbs.filter(x => x !== cb); }; },
+    async approveRequest(req, grants) {
+      const u = db.users[req.uid];
+      for (const [cid, until] of Object.entries(grants)) u.access[cid] = { until, grantedAt: Date.now() };
+      if (u.status !== "disabled") u.status = "approved";
+      Object.assign(db.requests.find(r => r.id === req.id), { status: "approved", grantedCourseIds: Object.keys(grants), handledAt: Date.now() });
+      firePending(); return wait(1);
+    },
+    async rejectRequest(req, reply) { Object.assign(db.requests.find(r => r.id === req.id), { status: "rejected", reply, handledAt: Date.now() }); firePending(); return wait(1); },
+    async saveUser(uid, { access, status }) { Object.assign(db.users[uid], { access: clone(access), status }); return wait(1); },
+    async getNote(uid) { return wait(db.notes[uid] || ""); },
+    async setNote(uid, text) { db.notes[uid] = text; return wait(1); },
+    async saveCourse(c) {
+      if (c.id) { Object.assign(db.courses.find(x => x.id === c.id), c); return c.id; }
+      const id = "c" + (++seq); db.courses.push({ ...c, id }); db.items[id] = []; return id;
+    },
+    async deleteCourse(cid) { db.courses = db.courses.filter(c => c.id !== cid); delete db.items[cid]; return wait(1); },
+    async saveItem(cid, it) {
+      const list = db.items[cid] || (db.items[cid] = []);
+      if (it.id) { Object.assign(list.find(x => x.id === it.id), it); return it.id; }
+      const id = "i" + (++seq); list.push({ ...it, id }); return id;
+    },
+    async deleteItem(cid, iid) { db.items[cid] = db.items[cid].filter(x => x.id !== iid); return wait(1); },
+    async setOrders(list) {
+      list.forEach(x => { const t = x.iid ? db.items[x.cid].find(i => i.id === x.iid) : db.courses.find(c => c.id === x.cid); if (t) t.order = x.order; });
+      return wait(1);
+    }
+  };
+}
+
+// =====================================================================
+//  畫面狀態
+// =====================================================================
+let API;
+const S = {
+  user: null, teacher: false, profile: null, courses: [],
+  view: "home", courseId: null, items: [], playing: null, myReqs: [],
+  tab: "requests", users: [], requests: [], pending: 0, editCourse: null, editItem: null, userDetail: null, note: "",
+  search: "", loading: true, wantMsg: null, preselect: []
+};
+let unwatch = null;
+
+function setView(v, extra = {}) { Object.assign(S, { view: v }, extra); render(); window.scrollTo(0, 0); }
+
+async function boot() {
+  try { API = DEMO ? makeDemoAPI() : await makeFirebaseAPI(); }
+  catch (e) { console.error(e); $("#app").innerHTML = `<div class="center-card"><h2>載入失敗</h2><p>請檢查網路後重新整理。</p></div>`; return; }
+  API.onAuth(async u => {
+    if (unwatch) { unwatch(); unwatch = null; }
+    S.user = u; S.loading = true; S.profile = null; S.playing = null; render();
+    if (!u) { S.loading = false; render(); return; }
+    S.teacher = TEACHERS.includes(u.email) || (DEMO && u.uid === "demo-teacher");
+    try {
+      S.courses = await API.listCourses();
+      if (S.teacher) {
+        let first = true;
+        unwatch = API.watchPending(n => {
+          if (!first && n > S.pending) toast(`🔔 有新的開通申請（待審核 ${n} 筆）`, "info");
+          first = false; S.pending = n; document.title = (n ? `(${n}) ` : "") + (CFG.siteName || "線上課程");
+          const b = $("#pendingBadge"); if (b) { b.textContent = n; b.hidden = !n; }
+        });
+        S.view = "t-requests"; S.tab = "requests"; await loadTeacher();
+        sess.set("want", null);
+      } else {
+        S.profile = await API.getProfile(u.uid);
+        S.myReqs = S.profile ? await API.myRequests(u.uid) : [];
+        S.view = S.profile ? "home" : "register";
+        notifyHandled();
+        if (S.profile) { S.loading = false; await openWant(); }
+      }
+    } catch (e) { console.error(e); toast("讀取資料失敗：" + (e.message || e), "err"); }
+    S.loading = false; render();
+  });
+}
+
+// 學生從講義 QR 進來：找到這支影片並播放
+const coursesForSec = sec => S.courses.filter(c => (c.secs || []).includes(sec));
+async function openWant() {
+  const w = sess.get("want"); if (!w || !S.profile) return;
+  sess.set("want", null);
+  const label = wantLabel(w);
+  const owned = coursesForSec(w.sec).filter(c => accessValid(S.profile.access[c.id]) && S.profile.status !== "disabled");
+  if (!owned.length) {
+    const cs = coursesForSec(w.sec);
+    S.wantMsg = { label, courses: cs.map(c => c.id) };
+    S.preselect = cs.map(c => c.id);
+    return;
+  }
+  for (const c of owned) {
+    const items = await API.listItems(c.id);
+    const it = w.item ? items.find(i => (i.code || "").toLowerCase() === `${w.sec}-${w.item}`) : null;
+    if (it || !w.item) {
+      S.courseId = c.id; S.items = items; S.playing = it || null; S.view = "course"; return;
+    }
+  }
+  S.courseId = owned[0].id; S.items = await API.listItems(owned[0].id); S.playing = null; S.view = "course";
+  toast(`「${label}」的影片還在準備中，錄好之後掃同一個 QR code 就能看。`);
+}
+
+// 學生：告知新開通 / 被退回的申請（每台裝置提醒一次）
+function notifyHandled() {
+  const seen = store.get("seenReq", {});
+  S.myReqs.filter(r => r.status !== "pending" && !seen[r.id]).forEach(r => {
+    if (r.status === "approved") toast("🎉 老師已開通你的課程：" + courseNames(r.grantedCourseIds || r.courseIds), "ok");
+    else toast("申請未通過：" + (r.reply || "請聯絡老師"), "err");
+    seen[r.id] = 1;
+  });
+  store.set("seenReq", seen);
+}
+const courseName = id => (S.courses.find(c => c.id === id) || {}).title || "（已刪除的課程）";
+const courseNames = ids => (ids || []).map(courseName).join("、");
+
+async function loadTeacher() {
+  [S.users, S.requests, S.courses] = await Promise.all([API.listUsers(), API.listRequests(), API.listCourses()]);
+}
+
+// =====================================================================
+//  畫面
+// =====================================================================
+function render() {
+  const app = $("#app");
+  if (S.loading) { app.innerHTML = header() + `<div class="center-card"><div class="spinner"></div><p>載入中…</p></div>`; return; }
+  if (!S.user) { app.innerHTML = loginView(); return; }
+  let body = "";
+  if (S.teacher) body = teacherView();
+  else if (S.view === "register") body = registerView();
+  else if (S.view === "course") body = courseView();
+  else if (S.view === "request") body = requestView();
+  else if (S.view === "profile") body = profileView();
+  else body = homeView();
+  app.innerHTML = header() + `<main class="wrap">${body}</main>` + footer();
+  startWatermarks();
+}
+
+function header() {
+  const u = S.user;
+  return `<header class="top"><div class="top-in">
+    <button class="brand" data-act="${S.teacher ? "tab" : "home"}" data-tab="requests">${esc(CFG.siteName || "線上課程")}</button>
+    ${u ? `<div class="who">
+      ${!S.teacher && S.profile ? `<button class="ghost sm" data-act="profile">${esc(S.profile.name || u.name)}</button>` : `<span class="muted sm">${esc(S.teacher ? "老師" : u.name)}</span>`}
+      <button class="ghost sm" data-act="logout">登出</button></div>` : ""}
+  </div></header>${DEMO && u ? `<div class="demo-bar">示範模式：資料不會存下來 <button class="link" data-act="demo-switch">切換身分</button></div>` : ""}`;
+}
+const footer = () => `<footer class="foot">${esc(CFG.contactNote || "")}</footer>`;
+
+function inAppBrowser() {
+  const ua = navigator.userAgent || "";
+  if (/FBAN|FBAV|Instagram|Shopee|Line\//i.test(ua)) return true;
+  if (/Android/.test(ua) && /; wv\)/.test(ua)) return true;
+  if (/iPhone|iPad|iPod/.test(ua) && !/Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua)) return true;
+  return false;
+}
+
+function loginView() {
+  const warn = !DEMO && inAppBrowser();
+  const w = sess.get("want");
+  return `<main class="login">
+    <div class="login-card">
+      <div class="logo-mark" aria-hidden="true">${logoSVG()}</div>
+      <h1>${esc(CFG.siteName || "線上課程")}</h1>
+      ${w ? `<div class="notice" style="margin:0">你要看的是：<b>${esc(wantLabel(w))}</b><br><small>登入後會自動打開這支影片。</small></div>` : ""}
+      <p class="muted">在蝦皮購買講義或錄影課程後，用 Google 帳號登入並填寫訂單編號，老師確認後就能觀看。</p>
+      ${warn ? `<div class="alert">你現在是在 App 內建的瀏覽器（例如蝦皮、LINE、Facebook）開啟，Google 不允許在這裡登入。<br>請按下方「複製網址」，再貼到 <b>Safari</b> 或 <b>Chrome</b> 開啟。
+        <button class="btn sm" data-act="copy-url">複製網址</button></div>` : ""}
+      ${DEMO ? `<div class="stack">
+        <p class="eyebrow">示範模式｜選一個身分體驗</p>
+        <button class="btn primary" data-act="demo-login" data-role="newbie">我是新學生（剛在蝦皮買課）</button>
+        <button class="btn" data-act="demo-login" data-role="ming">已開通的學生：王小明</button>
+        <button class="btn" data-act="demo-login" data-role="teacher">老師後台</button>
+      </div>` : `<button class="btn primary big" data-act="login">${gIcon()} 使用 Google 帳號登入</button>`}
+      <ol class="steps">
+        <li><b>蝦皮下單</b>：購買你要的講義或課程</li>
+        <li><b>登入填單</b>：填寫蝦皮帳號與訂單編號</li>
+        <li><b>老師開通</b>：確認訂單後，課程就會出現在「我的課程」</li>
+      </ol>
+    </div></main>`;
+}
+const gIcon = () => `<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
+const logoSVG = () => `<svg viewBox="0 0 64 64" width="56" height="56"><rect x="6" y="10" width="40" height="46" rx="5" fill="var(--ink)"/><rect x="12" y="18" width="22" height="3" rx="1.5" fill="var(--paper)"/><rect x="12" y="25" width="28" height="3" rx="1.5" fill="var(--paper)" opacity=".7"/><rect x="12" y="32" width="18" height="3" rx="1.5" fill="var(--paper)" opacity=".7"/><circle cx="44" cy="42" r="14" fill="var(--hl)"/><path d="M40 35.5v13l10-6.5z" fill="var(--ink)"/></svg>`;
+
+// ---------- 課程勾選（含「勾整冊」） ----------
+function courseChecks(name, selected = [], all = false) {
+  const list = S.courses.filter(c => all || c.published !== false || selected.includes(c.id));
+  if (!list.length) return `<p class="muted">老師還沒有上架課程。</p>`;
+  const grades = [...new Set(list.map(c => c.grade).filter(Boolean))];
+  const gb = grades.filter(g => list.filter(c => c.grade === g).length > 1);
+  return `${gb.length ? `<div class="grade-btns">${gb.map(g => `<button type="button" class="btn sm" data-act="check-grade" data-name="${esc(name)}" data-grade="${esc(g)}">勾整冊：${esc(g)}</button>`).join("")}</div>` : ""}
+  <div class="checks">${list.map(c => `<label class="check"><input type="checkbox" name="${name}" value="${c.id}" data-grade="${esc(c.grade || "")}" ${selected.includes(c.id) ? "checked" : ""}><span><b>${esc(c.title)}</b>${c.description ? `<small>${esc(c.description)}</small>` : ""}</span></label>`).join("")}</div>`;
+}
+function registerView() {
+  const u = S.user; const w = sess.get("want");
+  const pre = w ? coursesForSec(w.sec).map(c => c.id) : [];
+  return `<section class="card narrow">
+    <h2>第一次使用｜填寫購買資料</h2>
+    ${w ? `<div class="notice">你掃的是：<b>${esc(wantLabel(w))}</b>。老師開通後，再掃一次 QR code 就能看。</div>` : ""}
+    <p class="muted">老師會到蝦皮核對訂單，確認後就幫你開通。</p>
+    <form id="regForm" class="form">
+      <label>學生姓名 <em>*</em><input id="f-name" name="name" required value="${esc(u.name)}" autocomplete="name"></label>
+      <label>手機（選填）<input id="f-phone" name="phone" inputmode="tel" autocomplete="tel"></label>
+      <label>蝦皮帳號 <em>*</em><input id="f-shopee" name="shopeeAccount" required placeholder="下單用的蝦皮帳號名稱"></label>
+      <label>蝦皮訂單編號 <em>*</em><input id="f-order" name="orderNo" required placeholder="例如 241118ABCD1234" autocapitalize="characters"></label>
+      <fieldset><legend>買了哪些課程 <em>*</em></legend>${courseChecks("courseIds", pre)}</fieldset>
+      <label>想跟老師說的話（選填）<textarea id="f-msg" name="message" rows="2"></textarea></label>
+      <p class="muted sm">登入帳號：${esc(u.email)}</p>
+      <button class="btn primary big" type="submit">送出，等老師開通</button>
+    </form></section>`;
+}
+function requestView() {
+  return `<section class="card narrow">
+    <button class="link" data-act="home">← 回我的課程</button>
+    <h2>我又買了新課程</h2>
+    <form id="reqForm" class="form">
+      <label>蝦皮訂單編號 <em>*</em><input id="q-order" name="orderNo" required autocapitalize="characters"></label>
+      <fieldset><legend>這筆訂單買的課程 <em>*</em></legend>${courseChecks("courseIds", S.preselect || [])}</fieldset>
+      <label>想跟老師說的話（選填）<textarea id="q-msg" name="message" rows="2"></textarea></label>
+      <button class="btn primary big" type="submit">送出申請</button>
+    </form></section>`;
+}
+function profileView() {
+  const p = S.profile;
+  return `<section class="card narrow">
+    <button class="link" data-act="home">← 回我的課程</button>
+    <h2>我的資料</h2>
+    <form id="profForm" class="form">
+      <label>學生姓名<input id="p-name" name="name" required value="${esc(p.name)}"></label>
+      <label>手機<input id="p-phone" name="phone" value="${esc(p.phone)}"></label>
+      <label>蝦皮帳號<input id="p-shopee" name="shopeeAccount" value="${esc(p.shopeeAccount)}"></label>
+      <p class="muted sm">登入帳號：${esc(S.user.email)}</p>
+      <button class="btn primary" type="submit">儲存</button>
+    </form>
+    <h3>申請紀錄</h3>${reqHistory(S.myReqs)}
+  </section>`;
+}
+function reqHistory(list) {
+  if (!list.length) return `<p class="muted">沒有紀錄</p>`;
+  return `<ul class="rows">${list.map(r => `<li><span class="pill ${r.status}">${{ pending: "審核中", approved: "已開通", rejected: "未通過" }[r.status]}</span>
+    <span class="grow">${esc(courseNames(r.courseIds))}<small class="muted block">訂單 ${esc(r.orderNo)}・${fmtDateTime(r.createdAt)}${r.reply ? "・老師回覆：" + esc(r.reply) : ""}</small></span></li>`).join("")}</ul>`;
+}
+
+// ---------- 學生：首頁 ----------
+function homeView() {
+  const p = S.profile;
+  const pending = S.myReqs.filter(r => r.status === "pending");
+  if (p.status === "disabled") return `<section class="center-card"><h2>帳號已暫停</h2><p>${esc(CFG.contactNote || "請聯絡老師。")}</p></section>`;
+  const mine = S.courses.filter(c => accessValid(p.access[c.id]));
+  const expired = S.courses.filter(c => p.access[c.id] && !accessValid(p.access[c.id]));
+  const others = S.courses.filter(c => c.published !== false && !p.access[c.id]);
+  const wm = S.wantMsg;
+  return `
+  ${wm ? `<div class="notice"><b>${esc(wm.label)}</b> 在「${esc(courseNames(wm.courses) || "還沒上架的課程")}」裡，你還沒開通或已到期。<br>
+    <small>${pending.length ? "你的申請老師正在確認中，開通後再掃一次 QR code 就能看。" : "如果你已經在蝦皮買了，按下面「我又買了新課程」填訂單編號。"}</small></div>` : ""}
+  ${pending.length ? `<div class="notice"><b>老師確認中</b>：${pending.map(r => esc(courseNames(r.courseIds))).join("、")}<br><small>訂單核對完成後就會出現在下面，通常一天內。</small></div>` : ""}
+  <div class="row-between"><h2>我的課程</h2><button class="btn sm" data-act="request">＋ 我又買了新課程</button></div>
+  ${mine.length ? `<div class="grid">${mine.map(c => courseCard(c, p.access[c.id])).join("")}</div>`
+      : `<div class="empty">${pending.length ? "開通後課程會出現在這裡。" : "目前還沒有開通的課程。"}</div>`}
+  ${expired.length ? `<h3>已到期</h3><div class="grid">${expired.map(c => `<div class="course off"><b>${esc(c.title)}</b><small>到期日 ${fmtDate(p.access[c.id].until)}・需要延長請聯絡老師</small></div>`).join("")}</div>` : ""}
+  ${others.length ? `<h3>其他課程</h3><div class="grid">${others.map(c => `<div class="course off"><span class="tag">${esc(c.grade || "課程")}</span><b>${esc(c.title)}</b><small>${esc(c.description || "")}</small>
+      ${(c.shopeeUrl || CFG.shopeeShopUrl) ? `<a class="btn sm" href="${esc(c.shopeeUrl || CFG.shopeeShopUrl)}" target="_blank" rel="noopener">前往蝦皮購買</a>` : ""}</div>`).join("")}</div>` : ""}`;
+}
+function courseCard(c, a) {
+  return `<button class="course" data-act="open-course" data-id="${c.id}">
+    <span class="tag">${esc(c.grade || "課程")}</span>
+    <b>${esc(c.title)}</b>
+    <small>${esc(c.description || "")}</small>
+    <span class="exp">${a.until ? "可觀看到 " + fmtDate(a.until) : "永久觀看"}</span></button>`;
+}
+
+// ---------- 課程內容（學生觀看 / 老師預覽共用） ----------
+function groupSections(items) {
+  const g = []; const map = {};
+  items.forEach(it => { const k = it.section || "未分章節"; if (!map[k]) { map[k] = { name: k, items: [] }; g.push(map[k]); } map[k].items.push(it); });
+  return g;
+}
+function courseView() {
+  const c = S.courses.find(x => x.id === S.courseId);
+  if (!c) return `<p>找不到課程</p>`;
+  const done = store.get("done", {});
+  const a = S.teacher ? null : S.profile.access[c.id];
+  return `<button class="link" data-act="${S.teacher ? "back-edit" : "home"}">← ${S.teacher ? "回課程管理" : "回我的課程"}</button>
+  <div class="course-head"><span class="tag">${esc(c.grade || "課程")}</span><h2>${esc(c.title)}</h2>
+    ${a ? `<small class="muted">${a.until ? "可觀看到 " + fmtDate(a.until) : "永久觀看"}</small>` : S.teacher ? `<small class="muted">老師預覽（學生看到的畫面）</small>` : ""}</div>
+  ${S.playing ? playerView(S.playing) : ""}
+  ${S.items.length ? groupSections(S.items).map(sec => `<section class="sec"><h3>${esc(sec.name)}</h3><ul class="items">
+    ${sec.items.map(it => `<li><button class="item ${S.playing && S.playing.id === it.id ? "on" : ""}" data-act="play" data-id="${it.id}">
+      <span class="ic k-${it.kind}">${KIND[it.kind].icon}</span>
+      <span class="grow"><b>${esc(it.title)}</b>${it.note ? `<small class="muted block">${esc(it.note)}</small>` : ""}</span>
+      ${done[it.id] ? `<span class="done" title="已看過">✓</span>` : `<span class="muted sm">${KIND[it.kind].label}</span>`}
+    </button></li>`).join("")}</ul></section>`).join("") : `<div class="empty">老師還在準備內容，請稍後再來看看。</div>`}`;
+}
+function playerView(it) {
+  const m = parseMedia(it.url);
+  const name = S.teacher ? "老師預覽" : `${S.profile.name}・${S.user.email}`;
+  let inner;
+  if (DEMO) inner = `<div class="fake-player"><div class="fp-ic">${KIND[it.kind].icon}</div><p>${esc(it.title)}</p><small>示範模式：正式版會在這裡播放${m ? "「" + m.host + "」的" : ""}${KIND[it.kind].label}</small></div>`;
+  else if (!m) inner = `<div class="fake-player"><p>網址格式無法辨識</p></div>`;
+  else if (m.type === "video") inner = `<video src="${esc(m.src)}" controls controlsList="nodownload" disablePictureInPicture playsinline oncontextmenu="return false"></video>`;
+  else inner = `<iframe src="${esc(m.src)}" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" loading="lazy" title="${esc(it.title)}"></iframe>`;
+  const isDoc = it.kind !== "video";
+  return `<div class="player-box">
+    <div class="player ${isDoc ? "doc" : ""}" id="player">${inner}<div class="wm" aria-hidden="true">${esc(name)}</div><button class="fs-x" data-act="fullscreen" aria-label="離開全螢幕">✕</button></div>
+    <div class="player-bar"><b class="grow">${esc(it.title)}</b>
+      ${it.kind === "link" && !DEMO ? `<a class="btn sm" href="${esc(it.url)}" target="_blank" rel="noopener">開新視窗</a>` : ""}
+      ${!S.teacher ? `<button class="btn sm" data-act="mark-done" data-id="${it.id}">${store.get("done", {})[it.id] ? "取消已看過" : "標記已看過"}</button>` : ""}
+      <button class="btn sm" data-act="fullscreen">全螢幕</button>
+      <button class="btn sm" data-act="close-player">關閉</button></div>
+    <p class="muted sm">課程僅供購買者本人觀看，畫面上的浮水印會顯示你的帳號，請勿錄影或分享。</p>
+  </div>`;
+}
+let wmTimer = null;
+function startWatermarks() {
+  clearInterval(wmTimer);
+  const wm = $(".wm"); if (!wm) return;
+  const move = () => { wm.style.left = (5 + Math.random() * 55) + "%"; wm.style.top = (8 + Math.random() * 72) + "%"; };
+  move(); wmTimer = setInterval(move, 7000);
+}
+
+// ---------- 老師後台 ----------
+function teacherView() {
+  const tabs = [["requests", "待審核"], ["users", "學生"], ["courses", "課程管理"]];
+  let body = "";
+  if (S.view === "course") return courseView();
+  if (S.tab === "requests") body = tRequests();
+  else if (S.tab === "users") body = S.userDetail ? tUserDetail() : tUsers();
+  else body = S.editCourse ? tCourseEdit() : tCourses();
+  return `<nav class="tabs">${tabs.map(([k, l]) => `<button class="${S.tab === k ? "on" : ""}" data-act="tab" data-tab="${k}">${l}${k === "requests" ? `<span class="badge" id="pendingBadge" ${S.pending ? "" : "hidden"}>${S.pending}</span>` : ""}</button>`).join("")}</nav>${body}`;
+}
+function untilFor(c, mode, custom) {
+  if (mode === "forever") return null;
+  if (mode === "custom") return endOfDay(custom);
+  return c && c.defaultDays ? Date.now() + c.defaultDays * DAY : null;
+}
+function tRequests() {
+  const pend = S.requests.filter(r => r.status === "pending");
+  const done = S.requests.filter(r => r.status !== "pending").slice(0, 15);
+  return `<div class="row-between"><h2>待審核的開通申請</h2><button class="btn sm" data-act="refresh">重新整理</button></div>
+  ${pend.length ? pend.map(r => {
+    const u = S.users.find(x => x.id === r.uid);
+    return `<article class="card req" data-id="${r.id}">
+      <div class="req-top"><div><b class="lg">${esc(r.name)}</b> <span class="muted sm">${esc(r.email)}</span>${u && Object.keys(u.access || {}).length ? ` <span class="pill approved">老學生</span>` : ""}</div><small class="muted">${fmtDateTime(r.createdAt)}</small></div>
+      <dl class="kv"><dt>蝦皮帳號</dt><dd>${esc(r.shopeeAccount || (u && u.shopeeAccount) || "")}</dd>
+        <dt>訂單編號</dt><dd><code>${esc(r.orderNo)}</code> <button class="link sm" data-act="copy" data-text="${esc(r.orderNo)}">複製</button></dd>
+        ${r.message ? `<dt>留言</dt><dd>${esc(r.message)}</dd>` : ""}</dl>
+      <fieldset><legend>開通課程（可修改）</legend>${courseChecks("grant-" + r.id, r.courseIds, true)}</fieldset>
+      <div class="inline"><label>觀看期限
+        <select id="mode-${r.id}" data-act="mode" data-id="${r.id}"><option value="default">依課程預設</option><option value="forever">永久</option><option value="custom">指定到期日</option></select></label>
+        <input type="date" id="date-${r.id}" hidden></div>
+      <div class="actions"><button class="btn primary" data-act="approve" data-id="${r.id}">確認訂單，開通</button>
+        <button class="btn danger-ghost" data-act="reject" data-id="${r.id}">退回</button></div>
+    </article>`;
+  }).join("") : `<div class="empty">目前沒有待審核的申請 🎉</div>`}
+  ${done.length ? `<h3>最近處理</h3><ul class="rows">${done.map(r => `<li><span class="pill ${r.status}">${r.status === "approved" ? "已開通" : "已退回"}</span><span class="grow">${esc(r.name)}・${esc(courseNames(r.grantedCourseIds || r.courseIds))}<small class="muted block">訂單 ${esc(r.orderNo)}・${fmtDateTime(r.handledAt)}${r.reply ? "・" + esc(r.reply) : ""}</small></span></li>`).join("")}</ul>` : ""}`;
+}
+function tUsers() {
+  const q = S.search.trim().toLowerCase();
+  const list = S.users.filter(u => !q || [u.name, u.email, u.shopeeAccount, u.phone].some(x => String(x || "").toLowerCase().includes(q)));
+  const statusTxt = { approved: "已開通", pending: "待開通", disabled: "已停用" };
+  return `<div class="row-between"><h2>學生（${S.users.length}）</h2></div>
+  <input class="search" id="userSearch" placeholder="搜尋姓名、信箱、蝦皮帳號" value="${esc(S.search)}">
+  <ul class="rows">${list.map(u => {
+    const cs = Object.entries(u.access || {}).filter(([cid]) => S.courses.some(c => c.id === cid));
+    return `<li><button class="row-btn" data-act="user" data-id="${u.id}">
+      <span class="pill ${u.status}">${statusTxt[u.status] || u.status}</span>
+      <span class="grow"><b>${esc(u.name)}</b> <span class="muted sm">${esc(u.email)}</span>
+      <small class="block">${cs.length ? cs.map(([cid, a]) => `<span class="chip ${accessValid(a) ? "" : "exp"}">${esc(courseName(cid))}${a.until ? "・" + fmtDate(a.until) : ""}</span>`).join("") : `<span class="muted">尚未開通課程</span>`}</small></span>
+      <span class="muted">›</span></button></li>`;
+  }).join("") || `<li class="muted">找不到學生</li>`}</ul>`;
+}
+function tUserDetail() {
+  const u = S.users.find(x => x.id === S.userDetail);
+  if (!u) return "";
+  const reqs = S.requests.filter(r => r.uid === u.id);
+  return `<button class="link" data-act="user-back">← 學生列表</button>
+  <section class="card">
+    <h2>${esc(u.name)}</h2>
+    <dl class="kv"><dt>信箱</dt><dd>${esc(u.email)}</dd><dt>手機</dt><dd>${esc(u.phone || "—")}</dd><dt>蝦皮帳號</dt><dd>${esc(u.shopeeAccount || "—")}</dd><dt>註冊</dt><dd>${fmtDateTime(u.createdAt)}</dd></dl>
+    <form id="userForm" class="form">
+      <fieldset><legend>可觀看的課程</legend>
+      ${S.courses.map(c => { const a = u.access[c.id]; return `<div class="acc-row"><label class="check"><input type="checkbox" name="acc" value="${c.id}" ${a ? "checked" : ""}><span><b>${esc(c.title)}</b></span></label>
+        <label class="sm">到期日 <input type="date" name="until-${c.id}" value="${a ? dateInputVal(a.until) : ""}"></label><small class="muted">${a && a.until && !accessValid(a) ? "（已到期）" : "留空＝永久"}</small></div>`; }).join("")}
+      </fieldset>
+      <label>帳號狀態<select name="status">${[["approved", "啟用"], ["pending", "待開通"], ["disabled", "停用（看不到任何課程）"]].map(([v, l]) => `<option value="${v}" ${u.status === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+      <label>老師私人備註（學生看不到）<textarea name="note" rows="3">${esc(S.note)}</textarea></label>
+      <button class="btn primary" type="submit">儲存</button>
+    </form>
+    <h3>申請紀錄</h3>${reqHistory(reqs)}
+  </section>`;
+}
+function tCourses() {
+  return `<div class="row-between"><h2>課程管理</h2><button class="btn primary sm" data-act="new-course">＋ 新增課程</button></div>
+  <p class="muted sm">一門課程＝一章（例如「七上 第1章」）。學生買整冊時，開通時按「勾整冊」就會勾好這一冊的每一章。</p>
+  <ul class="rows">${S.courses.map((c, i) => {
+    const n = S.users.filter(u => accessValid((u.access || {})[c.id])).length;
+    return `<li><span class="order-btns"><button class="icon" data-act="c-up" data-i="${i}" ${i ? "" : "disabled"} aria-label="上移">▲</button><button class="icon" data-act="c-down" data-i="${i}" ${i < S.courses.length - 1 ? "" : "disabled"} aria-label="下移">▼</button></span>
+    <button class="row-btn grow" data-act="edit-course" data-id="${c.id}"><span class="grow"><b>${esc(c.title)}</b> ${c.published === false ? `<span class="pill disabled">未上架</span>` : ""}
+      <small class="muted block">${esc(c.grade || "")}・${(c.secs || []).join("、") || "未設定節次"}・${n} 位學生可觀看・${c.defaultDays ? "預設 " + c.defaultDays + " 天" : "預設永久"}</small></span><span class="muted">›</span></button></li>`;
+  }).join("") || `<li class="muted">還沒有課程，先新增一門吧</li>`}</ul>`;
+}
+function tCourseEdit() {
+  const c = S.editCourse; const isNew = !c.id;
+  const sections = [...new Set(S.items.map(i => i.section).filter(Boolean))];
+  const e = S.editItem;
+  return `<button class="link" data-act="back-courses">← 課程列表</button>
+  <section class="card">
+    <h2>${isNew ? "新增課程" : "課程設定"}</h2>
+    <form id="courseForm" class="form two">
+      <label>課程名稱 <em>*</em><input name="title" required value="${esc(c.title)}" placeholder="例如：七上 第1章 數與數線"></label>
+      <label>冊別（勾整冊用）<input name="grade" value="${esc(c.grade)}" placeholder="七上"></label>
+      <label class="span2">包含節次（講義 QR 代號，用逗號分開）<input name="secs" value="${esc((c.secs || []).join(", "))}" placeholder="7a-1-1, 7a-1-2, 7a-1-3, 7a-1-4"></label>
+      <label class="span2">課程介紹<textarea name="description" rows="2">${esc(c.description)}</textarea></label>
+      <label>預設觀看天數<input name="defaultDays" type="number" min="1" value="${c.defaultDays || ""}" placeholder="留空＝永久"></label>
+      <label>蝦皮商品網址（選填）<input name="shopeeUrl" type="url" value="${esc(c.shopeeUrl)}" placeholder="https://shopee.tw/..."></label>
+      <label class="check span2"><input type="checkbox" name="published" ${c.published !== false ? "checked" : ""}><span>上架（學生註冊時可以選這門課）</span></label>
+      <div class="actions span2"><button class="btn primary" type="submit">${isNew ? "建立課程" : "儲存設定"}</button>
+        ${isNew ? "" : `<button class="btn" type="button" data-act="preview-course">用學生畫面預覽</button><button class="btn danger-ghost" type="button" data-act="del-course">刪除課程</button>`}</div>
+    </form>
+  </section>
+  ${isNew ? "" : `<section class="card">
+    <h2>影片與講義（${S.items.length}）</h2>
+    ${groupSections(S.items).map(sec => `<h3>${esc(sec.name)}</h3><ul class="rows">${sec.items.map(it => {
+      const i = S.items.indexOf(it);
+      return `<li><span class="order-btns"><button class="icon" data-act="i-up" data-i="${i}" ${i ? "" : "disabled"} aria-label="上移">▲</button><button class="icon" data-act="i-down" data-i="${i}" ${i < S.items.length - 1 ? "" : "disabled"} aria-label="下移">▼</button></span>
+      <span class="ic k-${it.kind}">${KIND[it.kind].icon}</span><span class="grow"><b>${esc(it.title)}</b><small class="muted block">${it.code ? "QR " + esc(it.code) + "・" : ""}${esc(parseMedia(it.url)?.host || "網址待確認")}${it.note ? "・" + esc(it.note) : ""}</small></span>
+      <button class="btn sm" data-act="edit-item" data-id="${it.id}">編輯</button><button class="icon danger" data-act="del-item" data-id="${it.id}" aria-label="刪除">✕</button></li>`;
+    }).join("")}</ul>`).join("") || `<p class="muted">還沒有內容，用下面的表單加入第一支影片或講義。</p>`}
+    <form id="itemForm" class="form two add-item">
+      <h3 class="span2">${e && e.id ? "編輯內容" : "＋ 加入影片 / 講義"}</h3>
+      <label>類型<select name="kind">${Object.entries(KIND).map(([k, v]) => `<option value="${k}" ${(e?.kind || "video") === k ? "selected" : ""}>${v.icon} ${v.label}</option>`).join("")}</select></label>
+      <label>章節<input name="section" list="secList" value="${esc(e?.section || sections[sections.length - 1] || "")}" placeholder="例如：1-1 正數與負數"><datalist id="secList">${sections.map(s => `<option value="${esc(s)}">`).join("")}</datalist></label>
+      <label>標題 <em>*</em><input name="title" required value="${esc(e?.title || "")}" placeholder="例如：講解 1"></label>
+      <label>講義 QR 代號<input name="code" value="${esc(e?.code || "")}" placeholder="例如：7a-1-1-k1（類題用 l1）"></label>
+      <label class="span2">網址 <em>*</em><input name="url" required value="${esc(e?.url || "")}" placeholder="YouTube 不公開影片、Google 雲端硬碟分享連結…"><small class="muted" id="urlHint"></small></label>
+      <label class="span2">小提醒（選填）<input name="note" value="${esc(e?.note || "")}" placeholder="例如：建議先印講義再看影片"></label>
+      <div class="actions span2"><button class="btn primary" type="submit">${e && e.id ? "儲存" : "加入"}</button>${e && e.id ? `<button class="btn" type="button" data-act="cancel-item">取消</button>` : ""}</div>
+    </form>
+    <form id="bulkForm" class="form add-item">
+      <h3>一次加入多支影片</h3>
+      <p class="muted sm">一行一支：<code>QR代號 | 標題 | 網址</code>，章節用上面「章節」欄的值。例：<code>7a-1-1-k1 | 講解 1 | https://youtu.be/xxxxxxxxxxx</code>。QR 代號已存在的會更新網址。</p>
+      <label>章節<input name="section" list="secList" value="${esc(sections[sections.length - 1] || "")}"></label>
+      <textarea name="lines" rows="6" placeholder="7a-1-1-k1 | 講解 1 | https://youtu.be/..."></textarea>
+      <div class="actions"><button class="btn primary" type="submit">全部加入</button></div>
+    </form>
+  </section>`}`;
+}
+
+// =====================================================================
+//  事件
+// =====================================================================
+document.addEventListener("click", async ev => {
+  const el = ev.target.closest("[data-act]"); if (!el) return;
+  const act = el.dataset.act, id = el.dataset.id;
+  try {
+    switch (act) {
+      case "login": await API.signIn(); break;
+      case "logout": await API.signOut(); break;
+      case "demo-login": API.demoLogin(el.dataset.role); break;
+      case "demo-switch": await API.signOut(); break;
+      case "copy-url": copy(location.href, "已複製網址，請貼到 Safari 或 Chrome"); break;
+      case "copy": copy(el.dataset.text, "已複製"); break;
+      case "check-grade": {
+        const boxes = [...document.querySelectorAll(`input[name="${CSS.escape(el.dataset.name)}"]`)].filter(b => b.dataset.grade === el.dataset.grade);
+        const allOn = boxes.every(b => b.checked); boxes.forEach(b => b.checked = !allOn); break; }
+      case "home": S.playing = null; S.wantMsg = null; if (!S.teacher) { S.myReqs = await API.myRequests(S.user.uid); } setView("home"); break;
+      case "profile": setView("profile"); break;
+      case "request": setView("request"); break;
+      case "open-course": S.courseId = id; S.items = await API.listItems(id); S.playing = null; setView("course"); break;
+      case "play": S.playing = S.items.find(i => i.id === id); render(); $("#player")?.scrollIntoView({ behavior: "smooth", block: "start" }); break;
+      case "close-player": S.playing = null; render(); break;
+      case "mark-done": {
+        const d = store.get("done", {}); const on = !d[id]; on ? d[id] = 1 : delete d[id]; store.set("done", d);
+        el.textContent = on ? "取消已看過" : "標記已看過";
+        render(); break; }
+      case "fullscreen": toggleFS(); break;
+      // 老師
+      case "tab": if (!S.teacher) { setView("home"); break; } S.tab = el.dataset.tab; S.view = "t"; S.userDetail = null; S.editCourse = null; S.editItem = null; await loadTeacher(); render(); break;
+      case "refresh": await loadTeacher(); render(); toast("已更新"); break;
+      case "mode": break;
+      case "approve": await approve(id); break;
+      case "reject": openReject(id); break;
+      case "user": S.userDetail = id; S.note = await API.getNote(id); render(); break;
+      case "user-back": S.userDetail = null; render(); break;
+      case "new-course": S.editCourse = { title: "", grade: "", secs: [], description: "", defaultDays: 1095, published: true, shopeeUrl: "" }; S.items = []; S.editItem = null; render(); break;
+      case "edit-course": S.editCourse = { ...S.courses.find(c => c.id === id) }; S.items = await API.listItems(id); S.editItem = null; render(); break;
+      case "back-courses": S.editCourse = null; S.editItem = null; await loadTeacher(); render(); break;
+      case "preview-course": S.courseId = S.editCourse.id; S.playing = null; setView("course"); break;
+      case "back-edit": S.playing = null; setView("t"); break;
+      case "del-course": confirmBox(`確定刪除「${S.editCourse.title}」？裡面的影片講義連結也會一起刪除，已開通的學生將看不到這門課。`, async () => { await API.deleteCourse(S.editCourse.id); S.editCourse = null; await loadTeacher(); render(); toast("已刪除課程"); }); break;
+      case "c-up": case "c-down": { const i = +el.dataset.i, j = act === "c-up" ? i - 1 : i + 1; await swap(S.courses, i, j, x => ({ cid: x.id })); S.courses = await API.listCourses(); render(); break; }
+      case "i-up": case "i-down": { const i = +el.dataset.i, j = act === "i-up" ? i - 1 : i + 1; await swap(S.items, i, j, x => ({ cid: S.editCourse.id, iid: x.id })); S.items = await API.listItems(S.editCourse.id); render(); break; }
+      case "edit-item": S.editItem = { ...S.items.find(i => i.id === id) }; render(); $("#itemForm")?.scrollIntoView({ behavior: "smooth" }); break;
+      case "cancel-item": S.editItem = null; render(); break;
+      case "del-item": { const it = S.items.find(i => i.id === id); confirmBox(`刪除「${it.title}」？`, async () => { await API.deleteItem(S.editCourse.id, id); S.items = await API.listItems(S.editCourse.id); render(); }); break; }
+    }
+  } catch (e) { console.error(e); toast("發生錯誤：" + (e.message || e), "err"); }
+});
+document.addEventListener("change", ev => {
+  if (ev.target.matches("select[data-act=mode]")) { const d = $("#date-" + ev.target.dataset.id); d.hidden = ev.target.value !== "custom"; }
+});
+document.addEventListener("input", ev => {
+  if (ev.target.id === "userSearch") { S.search = ev.target.value; const pos = ev.target.selectionStart; render(); const i = $("#userSearch"); i.focus(); i.setSelectionRange(pos, pos); }
+  if (ev.target.name === "url" && ev.target.closest("#itemForm")) { const m = parseMedia(ev.target.value); $("#urlHint").textContent = ev.target.value ? (m ? "✓ 辨識為：" + m.host : "⚠ 看不懂這個網址") : ""; }
+});
+document.addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const f = ev.target, fd = new FormData(f), v = k => String(fd.get(k) || "").trim();
+  const btn = f.querySelector("[type=submit]"); if (btn) btn.disabled = true;
+  try {
+    if (f.id === "regForm" || f.id === "reqForm") {
+      const courseIds = fd.getAll("courseIds");
+      if (!courseIds.length) { toast("請勾選你買的課程", "err"); return; }
+      const req = { name: f.id === "regForm" ? v("name") : S.profile.name, email: S.user.email, shopeeAccount: f.id === "regForm" ? v("shopeeAccount") : (S.profile.shopeeAccount || ""), orderNo: v("orderNo").toUpperCase(), courseIds, message: v("message") };
+      if (f.id === "regForm") {
+        await API.register(S.user.uid, { name: v("name"), email: S.user.email, phone: v("phone"), shopeeAccount: v("shopeeAccount") }, req);
+        S.profile = await API.getProfile(S.user.uid);
+        sess.set("want", null);
+      } else await API.createRequest(S.user.uid, req);
+      S.myReqs = await API.myRequests(S.user.uid); S.wantMsg = null; S.preselect = [];
+      toast("已送出！老師確認訂單後就會開通", "ok"); setView("home");
+    } else if (f.id === "profForm") {
+      const data = { name: v("name"), phone: v("phone"), shopeeAccount: v("shopeeAccount") };
+      await API.updateMyProfile(S.user.uid, data); Object.assign(S.profile, data); toast("已儲存", "ok"); setView("home");
+    } else if (f.id === "userForm") {
+      const u = S.users.find(x => x.id === S.userDetail); const access = {};
+      fd.getAll("acc").forEach(cid => { const old = u.access[cid]; access[cid] = { until: endOfDay(v("until-" + cid)), grantedAt: old?.grantedAt || Date.now() }; });
+      await API.saveUser(u.id, { access, status: v("status") }); await API.setNote(u.id, v("note"));
+      await loadTeacher(); S.note = v("note"); render(); toast("已儲存", "ok");
+    } else if (f.id === "courseForm") {
+      const c = { ...S.editCourse, title: v("title"), grade: v("grade"), secs: parseSecs(v("secs")), description: v("description"), defaultDays: v("defaultDays") ? +v("defaultDays") : null, shopeeUrl: v("shopeeUrl"), published: fd.get("published") === "on" };
+      if (!c.id) c.order = S.courses.length ? Math.max(...S.courses.map(x => x.order || 0)) + 1 : 1;
+      const nid = await API.saveCourse(c); S.editCourse = { ...c, id: nid };
+      S.courses = await API.listCourses(); S.items = await API.listItems(nid); render(); toast("已儲存課程", "ok");
+    } else if (f.id === "itemForm") {
+      if (!parseMedia(v("url"))) { toast("網址看起來不對，請貼完整網址（https:// 開頭）", "err"); return; }
+      const it = { ...(S.editItem || {}), kind: v("kind"), section: v("section"), title: v("title"), code: v("code").toLowerCase(), url: v("url"), note: v("note") };
+      if (!it.id) it.order = S.items.length ? Math.max(...S.items.map(x => x.order || 0)) + 1 : 1;
+      await API.saveItem(S.editCourse.id, it); S.editItem = null;
+      S.items = await API.listItems(S.editCourse.id); render(); toast("已加入", "ok");
+    } else if (f.id === "bulkForm") {
+      const lines = v("lines").split(/\n/).map(x => x.trim()).filter(Boolean);
+      let order = S.items.length ? Math.max(...S.items.map(x => x.order || 0)) : 0, n = 0, bad = [];
+      for (const line of lines) {
+        const [code, title, url] = line.split("|").map(x => (x || "").trim());
+        if (!code || !title || !parseMedia(url)) { bad.push(line); continue; }
+        const old = S.items.find(i => (i.code || "") === code.toLowerCase());
+        await API.saveItem(S.editCourse.id, old ? { ...old, title, url } : { kind: "video", section: v("section"), title, code: code.toLowerCase(), url, note: "", order: ++order });
+        n++;
+      }
+      S.items = await API.listItems(S.editCourse.id); render();
+      toast(`已加入／更新 ${n} 支` + (bad.length ? `，${bad.length} 行格式不對沒加入` : ""), bad.length ? "err" : "ok");
+    } else if (f.id === "rejectForm") {
+      const r = S.requests.find(x => x.id === f.dataset.id);
+      await API.rejectRequest(r, v("reply") || "訂單資料核對不到"); closeModal(); await loadTeacher(); render(); toast("已退回");
+    }
+  } catch (e) { console.error(e); toast("儲存失敗：" + (e.message || e), "err"); }
+  finally { if (btn && document.body.contains(btn)) btn.disabled = false; }
+});
+
+async function approve(rid) {
+  const r = S.requests.find(x => x.id === rid);
+  const ids = [...document.querySelectorAll(`input[name="grant-${rid}"]:checked`)].map(i => i.value);
+  if (!ids.length) { toast("請至少勾選一門課程", "err"); return; }
+  const mode = $("#mode-" + rid).value, custom = $("#date-" + rid).value;
+  if (mode === "custom" && !custom) { toast("請選擇到期日", "err"); return; }
+  const grants = {}; ids.forEach(cid => grants[cid] = untilFor(S.courses.find(c => c.id === cid), mode, custom));
+  await API.approveRequest(r, grants); await loadTeacher(); render();
+  toast(`已開通 ${r.name}：${courseNames(ids)}`, "ok");
+}
+async function swap(list, i, j, key) {
+  if (j < 0 || j >= list.length) return;
+  const a = list[i], b = list[j];
+  let oa = a.order ?? i, ob = b.order ?? j; if (oa === ob) { oa = i; ob = j; }
+  await API.setOrders([{ ...key(a), order: ob }, { ...key(b), order: oa }]);
+}
+function copy(text, msg) {
+  (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast(msg, "ok")).catch(() => {
+    const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select();
+    try { document.execCommand("copy"); toast(msg, "ok"); } catch { toast("無法複製，請手動複製：" + text); } t.remove();
+  });
+}
+function toggleFS() {
+  const p = $("#player"); if (!p) return;
+  const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+  if (fsEl) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+  if (p.classList.contains("pseudo-fs")) { p.classList.remove("pseudo-fs"); document.body.classList.remove("noscroll"); return; }
+  const req = p.requestFullscreen || p.webkitRequestFullscreen;
+  if (req) req.call(p).catch(() => pseudo()); else pseudo();
+  function pseudo() { p.classList.add("pseudo-fs"); document.body.classList.add("noscroll"); toast("手機請橫放觀看，點右上 ✕ 離開全螢幕"); }
+}
+
+// ---------- 對話框 ----------
+function modal(html) { const m = $("#modal"); m.innerHTML = `<div class="modal-card">${html}</div>`; m.hidden = false; }
+function closeModal() { const m = $("#modal"); m.hidden = true; m.innerHTML = ""; }
+$("#modal").addEventListener("click", e => { if (e.target.id === "modal" || e.target.dataset.close != null) closeModal(); });
+function confirmBox(msg, onYes) {
+  modal(`<p>${esc(msg)}</p><div class="actions"><button class="btn danger" id="yesBtn">確定</button><button class="btn" data-close>取消</button></div>`);
+  $("#yesBtn").onclick = async () => { closeModal(); try { await onYes(); } catch (e) { toast("失敗：" + (e.message || e), "err"); } };
+}
+function openReject(rid) {
+  const r = S.requests.find(x => x.id === rid);
+  modal(`<h3>退回 ${esc(r.name)} 的申請</h3><form id="rejectForm" data-id="${rid}" class="form">
+    <label>告訴學生原因<select name="reply"><option>訂單資料核對不到，請確認訂單編號</option><option>訂單尚未完成付款</option><option>訂單已取消或退款</option><option>選的課程和訂單不符，請重新申請</option></select></label>
+    <div class="actions"><button class="btn danger" type="submit">退回</button><button class="btn" type="button" data-close>取消</button></div></form>`);
+}
+
+boot();
+</script>
+</body>
+</html>
