@@ -12,6 +12,10 @@
 <link rel="apple-touch-icon" href="icon-k-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-k-192.png">
 <link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
   // LINE 內建瀏覽器無法用 Google 登入 → 自動改用手機瀏覽器開啟
@@ -296,7 +300,10 @@ async function makeFirebaseAPI() {
   ]);
   const app = A.initializeApp(CFG.firebase);
   const auth = AU.getAuth(app);
-  const db = F.getFirestore(app);
+  // 手機記住讀過的資料（第二次打開更快）
+  let db;
+  try { db = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) }); }
+  catch (e) { console.warn(e); db = F.getFirestore(app); }
   const { doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, getDocs, query, where, onSnapshot, serverTimestamp, Timestamp, writeBatch } = F;
   const ms = t => t ? (t.toMillis ? t.toMillis() : t) : null;
   const normUser = d => {
@@ -324,6 +331,8 @@ async function makeFirebaseAPI() {
     },
     signOut() { return AU.signOut(auth); },
     async getProfile(uid) { const d = await getDoc(doc(db, "users", uid)); return d.exists() ? normUser(d) : null; },
+    async cachedCourses() { try { const s = await F.getDocsFromCache(collection(db, "courses")); return s.docs.map(d => ({ id: d.id, ...d.data() })).sort(byOrder); } catch (e) { return null; } },
+    async cachedProfile(uid) { try { const d = await F.getDocFromCache(doc(db, "users", uid)); return d.exists() ? normUser(d) : null; } catch (e) { return null; } },
     async register(uid, profile, req) {
       await setDoc(doc(db, "users", uid), { ...profile, status: "pending", access: {}, createdAt: serverTimestamp() });
       await addDoc(collection(db, "requests"), { ...req, uid, status: "pending", createdAt: serverTimestamp() });
@@ -482,7 +491,6 @@ async function boot() {
     if (!u) { S.loading = false; render(); return; }
     S.teacher = TEACHERS.includes(u.email) || (DEMO && u.uid === "demo-teacher");
     try {
-      S.courses = await API.listCourses();
       if (S.teacher) {
         let first = true;
         unwatch = API.watchPending(n => {
@@ -493,8 +501,15 @@ async function boot() {
         S.view = "t-requests"; S.tab = "requests"; await loadTeacher();
         sess.set("want", null);
       } else {
-        S.profile = await API.getProfile(u.uid);
-        S.myReqs = S.profile ? await API.myRequests(u.uid) : [];
+        // 先用手機記住的資料立刻顯示，再到雲端更新
+        if (API.cachedCourses) {
+          const [cc, cp] = await Promise.all([API.cachedCourses(), API.cachedProfile(u.uid)]);
+          if (cc && cc.length && cp && S.user === u) { S.courses = cc; S.profile = cp; S.myReqs = []; S.view = "home"; S.loading = false; render(); }
+        }
+        // 三筆資料同時讀，不排隊
+        const [cs, prof, reqs] = await Promise.all([API.listCourses(), API.getProfile(u.uid), API.myRequests(u.uid).catch(() => [])]);
+        if (S.user !== u) return;
+        S.courses = cs; S.profile = prof; S.myReqs = prof ? reqs : [];
         S.view = S.profile ? "home" : "register";
         notifyHandled();
         if (S.profile) { S.loading = false; await openWant(); }
