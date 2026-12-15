@@ -716,7 +716,6 @@ function courseView() {
 }
 function playerView(it) {
   const m = parseMedia(it.url);
-  const name = S.teacher ? "老師預覽" : `${S.profile.name}・${S.user.email}`;
   let inner;
   if (DEMO) inner = `<div class="fake-player"><div class="fp-ic">${KIND[it.kind].icon}</div><p>${esc(it.title)}</p><small>示範模式：正式版會在這裡播放${m ? "「" + m.host + "」的" : ""}${KIND[it.kind].label}</small></div>`;
   else if (!m) inner = `<div class="fake-player"><p>網址格式無法辨識</p></div>`;
@@ -724,13 +723,13 @@ function playerView(it) {
   else inner = `<iframe src="${esc(m.src)}" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" loading="lazy" title="${esc(it.title)}"></iframe>`;
   const isDoc = it.kind !== "video";
   return `<div class="player-box">
-    <div class="player ${isDoc ? "doc" : ""}" id="player">${inner}<div class="wm" aria-hidden="true">${esc(name)}</div><button class="fs-x" data-act="fullscreen" aria-label="離開全螢幕">✕</button></div>
+    <div class="player ${isDoc ? "doc" : ""}" id="player">${inner}<button class="fs-x" data-act="fullscreen" aria-label="離開全螢幕">✕</button></div>
     <div class="player-bar"><b class="grow">${esc(it.title)}</b>
       ${it.kind === "link" && !DEMO ? `<a class="btn sm" href="${esc(it.url)}" target="_blank" rel="noopener">開新視窗</a>` : ""}
       ${!S.teacher ? `<button class="btn sm" data-act="mark-done" data-id="${it.id}">${store.get("done", {})[it.id] ? "取消已看過" : "標記已看過"}</button>` : ""}
       <button class="btn sm" data-act="fullscreen">全螢幕</button>
       <button class="btn sm" data-act="close-player">關閉</button></div>
-    <p class="muted sm">課程僅供購買者本人觀看，畫面上的浮水印會顯示你的帳號，請勿錄影或分享。</p>
+    <p class="muted sm">課程僅供購買者本人觀看，請勿分享影片連結。</p>
   </div>`;
 }
 let wmTimer = null;
