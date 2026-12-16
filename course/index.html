@@ -135,7 +135,13 @@ legend { font-weight: 500; font-size: .92rem; padding: 0 4px; }
 .course-head { margin: 8px 0 14px; display: grid; gap: 2px; }
 .course-head h2 { margin: 0; }
 .sec h3 { color: var(--ink); border-bottom: 2px solid var(--hl); display: inline-block; padding-bottom: 2px; }
-.items { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.items { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+.items > li { display: flex; min-width: 0; }
+.items .item { height: 100%; gap: 6px; padding: 8px; }
+.items .item .ic { width: 24px; height: 24px; border-radius: 7px; font-size: .75rem; }
+.items .item > .muted.sm { display: none; }
+.items .item b { white-space: nowrap; font-size: .95rem; }
+.items .item .done { margin-left: auto; }
 .item { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
 .item:hover, .item.on { border-color: var(--ink); }
 .item.on { box-shadow: inset 4px 0 0 var(--hl); }
