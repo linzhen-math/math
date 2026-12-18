@@ -163,6 +163,8 @@ legend { font-weight: 500; font-size: .92rem; padding: 0 4px; }
 .chapters { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .chapters .lbl { font-weight: 700; color: var(--muted); margin-right: 2px; }
 .chapters .btn small { color: var(--muted); font-weight: 400; }
+.autonext { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; background: #fff7ec; border: 1px solid #f5c58a; border-radius: 10px; padding: 8px 12px; }
+.autonext b { color: #b45309; }
 .fake-player { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; color: #e8edf5; background: repeating-linear-gradient(0deg, #1b2a45 0 31px, #22355a 31px 32px), #1b2a45; padding: 16px; }
 .player.doc .fake-player { color: var(--ink); background: repeating-linear-gradient(0deg, #fff 0 31px, #e6ecf5 31px 32px); }
 .fp-ic { font-size: 2.4rem; }
@@ -313,6 +315,50 @@ function seekTo(sec) {
     f.src = f.src.replace(/&start=\d+/, "").replace(/&autoplay=1/, "") + `&start=${sec}&autoplay=1`;
   }
 }
+// ---------- 自動播放下一支講解（只在同一小節、講解接講解；類題不自動接）----------
+function isExplain(it) { return !!it && it.kind === "video" && (/-k\d+$/i.test(it.code || "") || /^講解/.test(it.title || "")); }
+function nextExplain(it) {
+  if (!isExplain(it)) return null;
+  const i = S.items.findIndex(x => x.id === it.id); const n = S.items[i + 1];
+  return n && (n.section || "") === (it.section || "") && isExplain(n) ? n : null;
+}
+function autoOn() { return store.get("autoNext", true); }
+let autoTimer = null;
+function cancelAuto() { clearInterval(autoTimer); autoTimer = null; S.autoNext = null; }
+function autoNextBar(it) {
+  const n = nextExplain(it); if (!n) return "";
+  if (S.autoNext && S.autoNext.from === it.id) return `<div class="autonext" id="autonext"><b><span id="autoSec">${S.autoNext.left}</span> 秒後播放下一支：${esc(n.title)}</b>
+    <button class="btn sm" data-act="auto-now">立即播放</button><button class="btn sm" data-act="auto-cancel">取消</button></div>`;
+  return `<div class="chapters"><button class="btn sm" data-act="auto-toggle">${autoOn() ? "☑" : "☐"} 播完自動接下一支講解</button></div>`;
+}
+function playItem(it, auto) {
+  cancelAuto(); S.playing = it || null; S.autoStart = !!auto; render(); S.autoStart = false;
+  $("#player")?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function onVideoEnded() {
+  const it = S.playing; const n = nextExplain(it);
+  if (!n || !autoOn() || (S.autoNext && S.autoNext.from === it.id)) return;
+  S.autoNext = { from: it.id, left: 5 }; render();
+  autoTimer = setInterval(() => {
+    if (!S.autoNext) return cancelAuto();
+    S.autoNext.left--; const e = $("#autoSec"); if (e) e.textContent = S.autoNext.left;
+    if (S.autoNext.left <= 0) playItem(n, true);
+  }, 1000);
+}
+function ytListen(f) {
+  if (!/youtube/.test(f.src)) return;
+  const post = o => f.contentWindow.postMessage(JSON.stringify(Object.assign({ id: "p1", channel: "widget" }, o)), "*");
+  post({ event: "listening" }); post({ event: "command", func: "addEventListener", args: ["onStateChange"] });
+}
+window.ytListen = ytListen;
+window.addEventListener("message", ev => {
+  if (!/youtube/.test(ev.origin || "")) return;
+  let d; try { d = typeof ev.data === "string" ? JSON.parse(ev.data) : ev.data; } catch { return; }
+  if (!d) return;
+  const st = d.event === "onStateChange" ? d.info : (d.event === "infoDelivery" && d.info && "playerState" in d.info ? d.info.playerState : null);
+  if (st === 0) onVideoEnded();
+  else if (st === 1 && S.autoNext) { cancelAuto(); render(); }
+});
 const KIND = { video: { icon: "▶", label: "影片" }, file: { icon: "📄", label: "講義" }, link: { icon: "🔗", label: "連結" } };
 
 // =====================================================================
@@ -766,7 +812,7 @@ function playerView(it) {
   if (DEMO) inner = `<div class="fake-player"><div class="fp-ic">${KIND[it.kind].icon}</div><p>${esc(it.title)}</p><small>示範模式：正式版會在這裡播放${m ? "「" + m.host + "」的" : ""}${KIND[it.kind].label}</small></div>`;
   else if (!m) inner = `<div class="fake-player"><p>網址格式無法辨識</p></div>`;
   else if (m.type === "video") inner = `<video src="${esc(m.src)}" controls controlsList="nodownload" disablePictureInPicture playsinline oncontextmenu="return false"></video>`;
-  else inner = `<iframe onload="this.dataset.loaded='1'" src="${esc(m.src)}" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" loading="lazy" title="${esc(it.title)}"></iframe>`;
+  else inner = `<iframe onload="this.dataset.loaded='1';ytListen(this)" src="${esc(m.src)}${m.yt && S.autoStart ? "&autoplay=1" : ""}" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" loading="lazy" title="${esc(it.title)}"></iframe>`;
   const isDoc = it.kind !== "video";
   return `<div class="player-box">
     <div class="player ${isDoc ? "doc" : ""}" id="player">${inner}<button class="fs-x" data-act="fullscreen" aria-label="離開全螢幕">✕</button></div>
@@ -775,6 +821,7 @@ function playerView(it) {
       ${!S.teacher ? `<button class="btn sm" data-act="mark-done" data-id="${it.id}">${store.get("done", {})[it.id] ? "取消已看過" : "標記已看過"}</button>` : ""}
       <button class="btn sm" data-act="fullscreen">全螢幕</button>
       <button class="btn sm" data-act="close-player">關閉</button></div>
+    ${autoNextBar(it)}
     ${DEMO || (m && m.yt) ? chapterBar(it) : ""}
     <p class="muted sm">課程僅供購買者本人觀看，請勿分享影片連結。</p>
   </div>`;
@@ -937,12 +984,15 @@ document.addEventListener("click", async ev => {
       case "check-grade": {
         const boxes = [...document.querySelectorAll(`input[name="${CSS.escape(el.dataset.name)}"]`)].filter(b => b.dataset.grade === el.dataset.grade);
         const allOn = boxes.every(b => b.checked); boxes.forEach(b => b.checked = !allOn); break; }
-      case "home": S.playing = null; S.wantMsg = null; if (!S.teacher) { S.myReqs = await API.myRequests(S.user.uid); } setView("home"); break;
+      case "home": cancelAuto(); S.playing = null; S.wantMsg = null; if (!S.teacher) { S.myReqs = await API.myRequests(S.user.uid); } setView("home"); break;
       case "profile": setView("profile"); break;
       case "request": setView("request"); break;
-      case "open-course": S.courseId = id; S.items = await API.listItems(id); S.playing = null; setView("course"); break;
-      case "play": S.playing = S.items.find(i => i.id === id); render(); $("#player")?.scrollIntoView({ behavior: "smooth", block: "start" }); break;
-      case "close-player": S.playing = null; render(); break;
+      case "open-course": cancelAuto(); S.courseId = id; S.items = await API.listItems(id); S.playing = null; setView("course"); break;
+      case "play": playItem(S.items.find(i => i.id === id)); break;
+      case "close-player": cancelAuto(); S.playing = null; render(); break;
+      case "auto-toggle": store.set("autoNext", !autoOn()); render(); break;
+      case "auto-cancel": cancelAuto(); render(); break;
+      case "auto-now": { const n = nextExplain(S.playing); if (n) playItem(n, true); break; }
       case "seek": if (DEMO) { toast(`示範模式：正式版會跳到 ${el.textContent.trim()}`); break; } seekTo(+el.dataset.sec); $("#player")?.scrollIntoView({ behavior: "smooth", block: "start" }); break;
       case "mark-done": {
         const d = store.get("done", {}); const on = !d[id]; on ? d[id] = 1 : delete d[id]; store.set("done", d);
