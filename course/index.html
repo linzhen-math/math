@@ -803,6 +803,7 @@ function lineCard(code) {
       ${L.addUrl ? `<a class="btn line-btn" href="${esc(L.addUrl)}" target="_blank" rel="noopener">加入老師的 LINE</a>` : ""}</div>
     <p class="sm">加入後，在 LINE 輸入下面這句完成綁定（爸爸、媽媽也可以各自用自己的 LINE 綁定）：</p>
     ${row("學生本人", `綁定 ${code} 學生`)}${row("爸爸", `綁定 ${code} 爸爸`)}${row("媽媽", `綁定 ${code} 媽媽`)}
+    <small class="muted block">其他家人（例如姑姑、舅舅）：輸入「綁定 ${esc(code)} 姑姑」，換成您的稱呼即可。每位學生最多綁定兩位家人。</small>
     <small class="muted">📌 傳學校考卷照片時，請先遮住「姓名」和「學號」。</small>
   </section>`;
 }
