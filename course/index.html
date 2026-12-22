@@ -187,6 +187,13 @@ legend { font-weight: 500; font-size: .92rem; padding: 0 4px; }
 .pill { font-size: .75rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; white-space: nowrap; flex: none; }
 .pill.pending { background: var(--hl-soft); color: var(--text); }
 .pill.approved { background: var(--ok-soft); color: var(--ok); }
+.line-card { border: 2px solid #06c755; background: #f3fcf6; margin-bottom: 16px; }
+.line-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.line-btn { background: #06c755 !important; color: #fff !important; border-color: #06c755 !important; text-decoration: none; }
+.line-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; flex-wrap: wrap; }
+.line-who { min-width: 4.5em; font-size: .9em; color: #555; }
+.line-row code { background: #fff; border: 1px solid #cfe9d8; border-radius: 6px; padding: 4px 10px; font-size: 1.05em; font-weight: 700; letter-spacing: .5px; }
+.chip.line { background: #e6f8ed; color: #06873f; }
 .pill.rejected, .pill.disabled { background: var(--bad-soft); color: var(--bad); }
 .chip { display: inline-block; font-size: .78rem; background: var(--ok-soft); color: var(--ok); border-radius: 6px; padding: 0 7px; margin: 3px 4px 0 0; }
 .chip.exp { background: var(--bad-soft); color: var(--bad); text-decoration: line-through; }
@@ -222,6 +229,13 @@ window.APP_CONFIG = {
   teacherEmails: ["ruby81516544@gmail.com"],
   contactNote: "有問題請透過蝦皮聊聊聯絡老師。",
   shopeeShopUrl: "",
+  // LINE 官方帳號（開通時自動給綁定碼）
+  line: {
+    addUrl: "https://line.me/R/ti/p/@592tbjrz",
+    codePrefix: "LZ",
+    startNumber: 111,   // 第一位學生的號碼（LZ111）
+    rosterApi: "https://script.google.com/macros/s/AKfycbyDK-WWJQqd0qIyg1uDf0OdHzV7eKV3rzjoMftcQjTtP511zVsP90mkNv3adguUtkjh/exec?action=addStudent"
+  },
   firebase: {
     apiKey: "AIzaSyDCePz-vEbd1YdlM8bOydurVVakkTdtF6Y",
     authDomain: "xiaorong-course.firebaseapp.com",
@@ -430,6 +444,8 @@ async function makeFirebaseAPI() {
       await b.commit();
     },
     async rejectRequest(req, reply) { await updateDoc(doc(db, "requests", req.id), { status: "rejected", reply, handledAt: serverTimestamp() }); },
+    async setLineCodes(list) { const b = writeBatch(db); list.forEach(x => b.update(doc(db, "users", x.uid), { lineCode: x.code })); await b.commit(); },
+    async idToken() { return auth.currentUser ? auth.currentUser.getIdToken() : null; },
     async saveUser(uid, { access, status }) { await updateDoc(doc(db, "users", uid), { access: accessOut(access), status }); },
     async getNote(uid) { const d = await getDoc(doc(db, "notes", uid)); return d.exists() ? d.data().text || "" : ""; },
     async setNote(uid, text) { await setDoc(doc(db, "notes", uid), { text, updatedAt: serverTimestamp() }); },
@@ -475,7 +491,7 @@ function makeDemoAPI() {
       c72: [], c81: []
     },
     users: {
-      "demo-ming": { id: "demo-ming", name: "王小明", email: "ming@example.com", phone: "0912-345-678", shopeeAccount: "ming_mom88", status: "approved", access: { c71: { until: now + 300 * DAY, grantedAt: now - 65 * DAY } }, createdAt: now - 65 * DAY },
+      "demo-ming": { id: "demo-ming", name: "王小明", email: "ming@example.com", phone: "0912-345-678", shopeeAccount: "ming_mom88", lineCode: "LZ111", status: "approved", access: { c71: { until: now + 300 * DAY, grantedAt: now - 65 * DAY } }, createdAt: now - 65 * DAY },
       "demo-hua": { id: "demo-hua", name: "陳小華", email: "hua@example.com", phone: "", shopeeAccount: "huahua_0603", status: "pending", access: {}, createdAt: now - 2 * 3600000 }
     },
     requests: [
@@ -520,6 +536,8 @@ function makeDemoAPI() {
       firePending(); return wait(1);
     },
     async rejectRequest(req, reply) { Object.assign(db.requests.find(r => r.id === req.id), { status: "rejected", reply, handledAt: Date.now() }); firePending(); return wait(1); },
+    async setLineCodes(list) { list.forEach(x => { if (db.users[x.uid]) db.users[x.uid].lineCode = x.code; }); return wait(1); },
+    async idToken() { return null; },
     async saveUser(uid, { access, status }) { Object.assign(db.users[uid], { access: clone(access), status }); return wait(1); },
     async getNote(uid) { return wait(db.notes[uid] || ""); },
     async setNote(uid, text) { db.notes[uid] = text; return wait(1); },
@@ -769,12 +787,24 @@ function homeView() {
   ${wm ? `<div class="notice"><b>${esc(wm.label)}</b> 在「${esc(courseNames(wm.courses) || "還沒上架的課程")}」裡，你還沒開通或已到期。<br>
     <small>${pending.length ? "你的申請老師正在確認中，開通後再掃一次 QR code 就能看。" : "如果你已經在蝦皮買了，按下面「我又買了新課程」填訂單編號。"}</small></div>` : ""}
   ${pending.length ? `<div class="notice"><b>老師確認中</b>：${pending.map(r => esc(courseNames(r.courseIds))).join("、")}<br><small>訂單核對完成後就會出現在下面，通常一天內。</small></div>` : ""}
+  ${p.lineCode && mine.length ? lineCard(p.lineCode) : ""}
   <div class="row-between"><h2>我的課程</h2><button class="btn sm" data-act="request">＋ 我又買了新課程</button></div>
   ${mine.length ? `<div class="grid">${mine.map(c => courseCard(c, p.access[c.id])).join("")}</div>`
       : `<div class="empty">${pending.length ? "開通後課程會出現在這裡。" : "目前還沒有開通的課程。"}</div>`}
   ${expired.length ? `<h3>已到期</h3><div class="grid">${expired.map(c => `<div class="course off"><b>${esc(c.title)}</b><small>到期日 ${fmtDate(p.access[c.id].until)}・需要延長請聯絡老師</small></div>`).join("")}</div>` : ""}
   ${others.length ? `<h3>其他課程</h3><div class="grid">${others.map(c => `<div class="course off"><span class="tag">${esc(c.grade || "課程")}</span><b>${esc(c.title)}</b><small>${esc(c.description || "")}</small>
       ${(c.shopeeUrl || CFG.shopeeShopUrl) ? `<a class="btn sm" href="${esc(c.shopeeUrl || CFG.shopeeShopUrl)}" target="_blank" rel="noopener">前往蝦皮購買</a>` : ""}</div>`).join("")}</div>` : ""}`;
+}
+function lineCard(code) {
+  const L = CFG.line || {};
+  const row = (who, txt) => `<div class="line-row"><span class="line-who">${who}</span><code>${esc(txt)}</code><button class="btn sm" data-act="copy-text" data-text="${esc(txt)}">複製</button></div>`;
+  return `<section class="card line-card">
+    <div class="line-head"><b>📱 考卷有問題？拍照傳 LINE 問老師</b>
+      ${L.addUrl ? `<a class="btn line-btn" href="${esc(L.addUrl)}" target="_blank" rel="noopener">加入老師的 LINE</a>` : ""}</div>
+    <p class="sm">加入後，在 LINE 輸入下面這句完成綁定（家長也可以一起綁）：</p>
+    ${row("學生本人", `綁定 ${code} 學生`)}${row("家長", `綁定 ${code} 家長`)}
+    <small class="muted">📌 傳學校考卷照片時，請先遮住「姓名」和「學號」。</small>
+  </section>`;
 }
 function courseCard(c, a) {
   return `<button class="course" data-act="open-course" data-id="${c.id}">
@@ -878,13 +908,14 @@ function tUsers() {
   const q = S.search.trim().toLowerCase();
   const list = S.users.filter(u => !q || [u.name, u.email, u.shopeeAccount, u.phone].some(x => String(x || "").toLowerCase().includes(q)));
   const statusTxt = { approved: "已開通", pending: "待開通", disabled: "已停用" };
-  return `<div class="row-between"><h2>學生（${S.users.length}）</h2></div>
+  const noCode = S.users.filter(u => !u.lineCode && Object.keys(u.access || {}).length).length;
+  return `<div class="row-between"><h2>學生（${S.users.length}）</h2><button class="btn sm" data-act="line-backfill">補發 LINE 綁定碼${noCode ? `（${noCode}）` : ""}</button></div>
   <input class="search" id="userSearch" placeholder="搜尋姓名、信箱、蝦皮帳號" value="${esc(S.search)}">
   <ul class="rows">${list.map(u => {
     const cs = Object.entries(u.access || {}).filter(([cid]) => S.courses.some(c => c.id === cid));
     return `<li><button class="row-btn" data-act="user" data-id="${u.id}">
       <span class="pill ${u.status}">${statusTxt[u.status] || u.status}</span>
-      <span class="grow"><b>${esc(u.name)}</b> <span class="muted sm">${esc(u.email)}</span>
+      <span class="grow"><b>${esc(u.name)}</b>${u.lineCode ? ` <span class="chip line">${esc(u.lineCode)}</span>` : ""} <span class="muted sm">${esc(u.email)}</span>
       <small class="block">${cs.length ? cs.map(([cid, a]) => `<span class="chip ${accessValid(a) ? "" : "exp"}">${esc(courseName(cid))}${a.until ? "・" + fmtDate(a.until) : ""}</span>`).join("") : `<span class="muted">尚未開通課程</span>`}</small></span>
       <span class="muted">›</span></button></li>`;
   }).join("") || `<li class="muted">找不到學生</li>`}</ul>`;
@@ -896,7 +927,7 @@ function tUserDetail() {
   return `<button class="link" data-act="user-back">← 學生列表</button>
   <section class="card">
     <h2>${esc(u.name)}</h2>
-    <dl class="kv"><dt>信箱</dt><dd>${esc(u.email)}</dd><dt>手機</dt><dd>${esc(u.phone || "—")}</dd><dt>蝦皮帳號</dt><dd>${esc(u.shopeeAccount || "—")}</dd><dt>註冊</dt><dd>${fmtDateTime(u.createdAt)}</dd></dl>
+    <dl class="kv"><dt>信箱</dt><dd>${esc(u.email)}</dd><dt>手機</dt><dd>${esc(u.phone || "—")}</dd><dt>蝦皮帳號</dt><dd>${esc(u.shopeeAccount || "—")}</dd><dt>LINE 綁定碼</dt><dd>${esc(u.lineCode || "尚未發放（開通課程時自動產生）")}</dd><dt>註冊</dt><dd>${fmtDateTime(u.createdAt)}</dd></dl>
     <form id="userForm" class="form">
       <fieldset><legend>可觀看的課程</legend>
       ${S.courses.map(c => { const a = u.access[c.id]; return `<div class="acc-row"><label class="check"><input type="checkbox" name="acc" value="${c.id}" ${a ? "checked" : ""}><span><b>${esc(c.title)}</b></span></label>
@@ -1007,6 +1038,8 @@ document.addEventListener("click", async ev => {
       case "reject": openReject(id); break;
       case "user": S.userDetail = id; S.note = await API.getNote(id); render(); break;
       case "user-back": S.userDetail = null; render(); break;
+      case "line-backfill": confirmBox("幫還沒有 LINE 綁定碼、但已經開通過課程的學生補發綁定碼，並把所有學生同步到雲端硬碟的學生名冊？", backfillLineCodes); break;
+      case "copy-text": copy(el.dataset.text, "已複製"); break;
       case "new-course": S.editCourse = { title: "", grade: "", secs: [], description: "", defaultDays: 1095, published: true, shopeeUrl: "" }; S.items = []; S.editItem = null; render(); break;
       case "edit-course": S.editCourse = { ...S.courses.find(c => c.id === id) }; S.items = await API.listItems(id); S.editItem = null; render(); break;
       case "back-courses": S.editCourse = null; S.editItem = null; await loadTeacher(); render(); break;
@@ -1090,8 +1123,61 @@ async function approve(rid) {
   const mode = $("#mode-" + rid).value, custom = $("#date-" + rid).value;
   if (mode === "custom" && !custom) { toast("請選擇到期日", "err"); return; }
   const grants = {}; ids.forEach(cid => grants[cid] = untilFor(S.courses.find(c => c.id === cid), mode, custom));
-  await API.approveRequest(r, grants); await loadTeacher(); render();
-  toast(`已開通 ${r.name}：${courseNames(ids)}`, "ok");
+  await API.approveRequest(r, grants);
+  // LINE 綁定碼：第一次開通才給；已經有的沿用
+  const u = S.users.find(x => x.id === r.uid);
+  let code = u && u.lineCode;
+  if (!code) {
+    code = nextLineCode();
+    try { await API.setLineCodes([{ uid: r.uid, code }]); }
+    catch (e) { console.warn(e); code = null; toast("課程已開通，但 LINE 綁定碼沒存成功，可到「學生」頁按「補發 LINE 綁定碼」再試", "err"); }
+    if (code) syncRoster([{ code, name: r.name, grade: levelFor(ids), shopee: r.shopeeAccount || (u && u.shopeeAccount) || "", order: r.orderNo || "", date: dateInputVal(Date.now()) }]);
+  }
+  await loadTeacher(); render();
+  toast(`已開通 ${r.name}：${courseNames(ids)}${code ? `（LINE 綁定碼 ${code}）` : ""}`, "ok");
+}
+// ---------- LINE 綁定碼 ----------
+function levelOf(c) { const t = (c && (c.grade || c.title)) || ""; return /九/.test(t) ? 3 : /八/.test(t) ? 2 : /七/.test(t) ? 1 : 0; }
+function levelFor(courseIds) {
+  const n = Math.max(0, ...(courseIds || []).map(id => levelOf(S.courses.find(c => c.id === id))));
+  return ["", "國一", "國二", "國三"][n];
+}
+function nextLineCode(taken = []) {
+  const pre = (CFG.line && CFG.line.codePrefix) || "LZ";
+  const nums = [...S.users.map(u => u.lineCode), ...taken].map(c => +(String(c || "").match(/(\d+)$/) || [0, 0])[1]);
+  const start = +(CFG.line && CFG.line.startNumber) || 1;
+  return pre + String(Math.max(start - 1, ...nums) + 1).padStart(3, "0");
+}
+function rosterRow(u) {
+  const reqs = S.requests.filter(r => r.uid === u.id && r.status === "approved").sort((a, b) => (b.handledAt || 0) - (a.handledAt || 0));
+  const ids = Object.keys(u.access || {});
+  return { code: u.lineCode, name: u.name || "", grade: levelFor(ids), shopee: u.shopeeAccount || "", order: (reqs[0] && reqs[0].orderNo) || "", date: dateInputVal(Date.now()) };
+}
+async function syncRoster(students, quiet) {
+  if (!students.length) return 0;
+  if (DEMO) { if (!quiet) toast("示範模式：正式版會同時寫進雲端硬碟的學生名冊"); return 0; }
+  const url = CFG.line && CFG.line.rosterApi; if (!url) return 0;
+  try {
+    const idToken = await API.idToken();
+    const res = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ idToken, students }) });
+    const j = await res.json();
+    if (!j.ok) throw new Error(j.error || "未知錯誤");
+    return j.added;
+  } catch (e) {
+    console.warn(e);
+    toast("學生名冊同步失敗（" + (e.message || e) + "），可到「學生」頁按「補發 LINE 綁定碼」再試", "err");
+    return -1;
+  }
+}
+async function backfillLineCodes() {
+  const need = S.users.filter(u => !u.lineCode && Object.keys(u.access || {}).length).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+  const list = []; need.forEach(u => list.push({ uid: u.id, code: nextLineCode(list.map(x => x.code)) }));
+  if (list.length) await API.setLineCodes(list);
+  await loadTeacher();
+  const rows = S.users.filter(u => u.lineCode).map(rosterRow);
+  const added = await syncRoster(rows);
+  render();
+  if (added >= 0) toast(`已補發 ${list.length} 位學生的綁定碼${DEMO ? "" : `，名冊新增 ${added} 位`}`, "ok");
 }
 async function swap(list, i, j, key) {
   if (j < 0 || j >= list.length) return;
