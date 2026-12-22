@@ -801,8 +801,8 @@ function lineCard(code) {
   return `<section class="card line-card">
     <div class="line-head"><b>📱 考卷有問題？拍照傳 LINE 問老師</b>
       ${L.addUrl ? `<a class="btn line-btn" href="${esc(L.addUrl)}" target="_blank" rel="noopener">加入老師的 LINE</a>` : ""}</div>
-    <p class="sm">加入後，在 LINE 輸入下面這句完成綁定（家長也可以一起綁）：</p>
-    ${row("學生本人", `綁定 ${code} 學生`)}${row("家長", `綁定 ${code} 家長`)}
+    <p class="sm">加入後，在 LINE 輸入下面這句完成綁定（爸爸、媽媽也可以各自用自己的 LINE 綁定）：</p>
+    ${row("學生本人", `綁定 ${code} 學生`)}${row("爸爸", `綁定 ${code} 爸爸`)}${row("媽媽", `綁定 ${code} 媽媽`)}
     <small class="muted">📌 傳學校考卷照片時，請先遮住「姓名」和「學號」。</small>
   </section>`;
 }
